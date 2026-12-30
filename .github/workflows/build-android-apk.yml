@@ -22,8 +22,26 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK directly
+        run: |
+          set -e
+          ANDROID_HOME="/opt/android-sdk"
+          mkdir -p "${ANDROID_HOME}/cmdline-tools"
+          CMDLINE_ZIP="/tmp/cmdline-tools.zip"
+          curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "${CMDLINE_ZIP}"
+          unzip -q -o "${CMDLINE_ZIP}" -d "${ANDROID_HOME}/cmdline-tools"
+          mv "${ANDROID_HOME}/cmdline-tools/cmdline-tools" "${ANDROID_HOME}/cmdline-tools/latest"
+
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKMANAGER}" --sdk_root="${ANDROID_HOME}" --licenses >/dev/null
+          "${SDKMANAGER}" --sdk_root="${ANDROID_HOME}" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+          echo "ANDROID_HOME=${ANDROID_HOME}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_HOME}" >> "$GITHUB_ENV"
+          echo "sdk.dir=${ANDROID_HOME}" > android/local.properties
 
       - name: Install Gradle 8.9 & regenerate clean wrapper
         run: |
