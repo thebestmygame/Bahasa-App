@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1020" />
-  <title>SuaraJembatan</title>
+  <title>Free</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -151,6 +151,7 @@
       font-size: 12px;
       color: var(--muted);
       margin-top: 8px;
+      gap: 8px;
     }
 
     .wave {
@@ -160,6 +161,7 @@
       height: 14px;
       opacity: 0;
       transition: opacity 0.2s ease;
+      flex-shrink: 0;
     }
 
     body.is-recording .wave {
@@ -263,14 +265,14 @@
       place-items: center;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.6px;
       color: #fff;
       touch-action: none;
       user-select: none;
       position: relative;
       overflow: hidden;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      background: conic-gradient(var(--accent-green) 0 120deg, var(--accent-blue) 120deg 240deg, var(--accent-orange) 240deg 360deg);
+      background: conic-gradient(#111827 0 120deg, #ffffff 120deg 240deg, #15803d 240deg 360deg);
     }
 
     .bubble-btn::after {
@@ -278,11 +280,11 @@
       position: absolute;
       inset: 4px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.45), rgba(11, 16, 32, 0.92));
+      background: radial-gradient(circle at 30% 25%, rgba(220, 38, 38, 0.45), rgba(11, 16, 32, 0.94));
     }
 
     body.is-offline .bubble-btn::after {
-      background: radial-gradient(circle at 30% 25%, rgba(249, 115, 22, 0.55), rgba(28, 12, 10, 0.94));
+      background: radial-gradient(circle at 30% 25%, rgba(249, 115, 22, 0.6), rgba(28, 12, 10, 0.95));
     }
 
     .bubble-btn span {
@@ -312,7 +314,7 @@
           <button type="button" class="btn-stop" data-dir="foreign" data-action="stop" disabled>Berhenti</button>
           <button type="button" class="btn-play" data-dir="foreign" data-action="listen">Dengarkan</button>
         </div>
-        <div id="foreignOut" class="out-box">Terjemahan Indonesia akan muncul di sini.</div>
+        <div id="foreignOut" class="out-box" data-empty="1">Terjemahan Indonesia akan muncul di sini.</div>
       </div>
 
       <div class="card" style="margin-top: 12px;">
@@ -326,7 +328,7 @@
           <button type="button" class="btn-stop" data-dir="id" data-action="stop" disabled>Berhenti</button>
           <button type="button" class="btn-play" data-dir="id" data-action="listen">Ucapkan</button>
         </div>
-        <div id="idOut" class="out-box">Terjemahan bahasa target akan muncul di sini.</div>
+        <div id="idOut" class="out-box" data-empty="1">Terjemahan bahasa target akan muncul di sini.</div>
         <div class="status-line">
           <span id="voiceStatus">Siap</span>
           <div class="wave" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -389,14 +391,14 @@
       <button type="button" id="btnResetBubblePos">Reset Posisi Bubble</button>
     </nav>
     <button type="button" id="bubbleToggle" class="bubble-btn" aria-expanded="false">
-      <span>ELS</span>
+      <span>FREE</span>
     </button>
   </div>
 
   <script>
     (() => {
-      const STORAGE_PACKS = "sj_offline_packs_v1";
-      const STORAGE_HISTORY = "sj_history_v1";
+      const STORAGE_PACKS = "free_offline_packs_v1";
+      const STORAGE_HISTORY = "free_history_v1";
 
       const DEFAULT_PACKS = {
         "en-US": { name: "Inggris (EN)", phrases: { "halo": "hello", "terima kasih": "thank you", "permisi": "excuse me", "berapa harganya": "how much is this" } },
@@ -418,9 +420,26 @@
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
       let activeRecognition = null;
-      let activeStream = null;
       let activeDir = null;
       let isRecording = false;
+      let manualStop = false;
+      let finalTranscriptBuffer = "";
+      let translateTimers = { foreign: null, id: null };
+      let cachedVoices = [];
+      let activeUtterance = null;
+
+      function refreshVoices() {
+        if ("speechSynthesis" in window) {
+          const list = window.speechSynthesis.getVoices();
+          if (list && list.length) {
+            cachedVoices = list;
+          }
+        }
+      }
+      if ("speechSynthesis" in window) {
+        refreshVoices();
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
 
       function loadPacks() {
         try {
@@ -445,6 +464,8 @@
       function pushHistory(entry) {
         if (!autoSaveHistory.checked) return;
         const list = loadHistory();
+        const last = list[0];
+        if (last && last.dir === entry.dir && last.src === entry.src && last.dst === entry.dst) return;
         list.unshift({ ...entry, time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) });
         localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list.slice(0, 40)));
         renderHistory();
@@ -515,7 +536,7 @@
       window.addEventListener("online", updateNetworkUI);
       window.addEventListener("offline", updateNetworkUI);
 
-      function setRecordingState(recording, dir = null) {
+      function setRecordingState(recording, dir = null, statusText = null) {
         isRecording = recording;
         activeDir = recording ? dir : null;
         document.body.classList.toggle("is-recording", recording);
@@ -526,21 +547,17 @@
         document.querySelectorAll('[data-action="stop"]').forEach((b) => {
           b.disabled = !(recording && b.dataset.dir === dir);
         });
-        voiceStatus.textContent = recording
-          ? `Merekam (${dir === "id" ? "Indonesia" : foreignLang.value})...`
-          : "Siap";
-      }
-
-      function releaseStream() {
-        if (activeStream) {
-          activeStream.getTracks().forEach((t) => {
-            try { t.stop(); } catch (_) {}
-          });
-          activeStream = null;
+        if (statusText) {
+          voiceStatus.textContent = statusText;
+        } else {
+          voiceStatus.textContent = recording
+            ? `Merekam (${dir === "id" ? "Indonesia" : foreignLang.value})...`
+            : "Siap";
         }
       }
 
-      function stopRecording() {
+      function stopRecording(statusMsg = null) {
+        manualStop = true;
         if (activeRecognition) {
           try { activeRecognition.onresult = null; } catch (_) {}
           try { activeRecognition.onerror = null; } catch (_) {}
@@ -549,8 +566,7 @@
           try { activeRecognition.abort(); } catch (_) {}
           activeRecognition = null;
         }
-        releaseStream();
-        setRecordingState(false, null);
+        setRecordingState(false, null, statusMsg);
       }
 
       async function translateText(text, fromCode, toCode) {
@@ -560,7 +576,6 @@
         const packs = loadPacks();
         const lower = clean.toLowerCase();
 
-        // Cek kamus offline terlebih dahulu
         if (fromCode === "id-ID" && packs[toCode]?.phrases?.[lower]) {
           return packs[toCode].phrases[lower];
         }
@@ -579,99 +594,237 @@
           const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${src}|${dst}`;
           const res = await fetch(url);
           const data = await res.json();
-          return data?.responseData?.translatedText || clean;
+          const translated = data?.responseData?.translatedText;
+          if (!translated || /MYMEMORY WARNING/i.test(translated)) {
+            return clean;
+          }
+          return translated;
         } catch (_) {
           return `[Offline] ${clean}`;
         }
       }
 
-      async function runTranslationForDir(dir) {
+      async function runTranslationForDir(dir, saveLog = true) {
         if (dir === "foreign") {
-          const res = await translateText(foreignInput.value, foreignLang.value, "id-ID");
-          foreignOut.textContent = res || "Terjemahan Indonesia akan muncul di sini.";
-          if (foreignInput.value.trim()) {
-            pushHistory({ dir: `${foreignLang.value} → ID`, src: foreignInput.value.trim(), dst: res });
+          const raw = foreignInput.value.trim();
+          if (!raw) {
+            foreignOut.dataset.empty = "1";
+            foreignOut.textContent = "Terjemahan Indonesia akan muncul di sini.";
+            return;
+          }
+          const res = await translateText(raw, foreignLang.value, "id-ID");
+          foreignOut.dataset.empty = "0";
+          foreignOut.textContent = res || raw;
+          if (saveLog) {
+            pushHistory({ dir: `${foreignLang.value} → ID`, src: raw, dst: foreignOut.textContent });
           }
         } else {
-          const res = await translateText(idInput.value, "id-ID", foreignLang.value);
-          idOut.textContent = res || "Terjemahan bahasa target akan muncul di sini.";
-          if (idInput.value.trim()) {
-            pushHistory({ dir: `ID → ${foreignLang.value}`, src: idInput.value.trim(), dst: res });
+          const raw = idInput.value.trim();
+          if (!raw) {
+            idOut.dataset.empty = "1";
+            idOut.textContent = "Terjemahan bahasa target akan muncul di sini.";
+            return;
+          }
+          const res = await translateText(raw, "id-ID", foreignLang.value);
+          idOut.dataset.empty = "0";
+          idOut.textContent = res || raw;
+          if (saveLog) {
+            pushHistory({ dir: `ID → ${foreignLang.value}`, src: raw, dst: idOut.textContent });
           }
         }
       }
 
-      foreignInput.addEventListener("input", () => runTranslationForDir("foreign"));
-      foreignLang.addEventListener("change", () => {
-        runTranslationForDir("foreign");
-        runTranslationForDir("id");
-      });
-      idInput.addEventListener("input", () => runTranslationForDir("id"));
+      function scheduleTranslate(dir, delay = 350) {
+        clearTimeout(translateTimers[dir]);
+        translateTimers[dir] = setTimeout(() => {
+          runTranslationForDir(dir, true);
+        }, delay);
+      }
 
-      async function startRecording(dir) {
+      foreignInput.addEventListener("input", () => scheduleTranslate("foreign", 350));
+      foreignLang.addEventListener("change", () => {
+        runTranslationForDir("foreign", false);
+        runTranslationForDir("id", false);
+      });
+      idInput.addEventListener("input", () => scheduleTranslate("id", 350));
+
+      function startRecording(dir) {
         if (isRecording) return;
         stopRecording();
 
-        if (navigator.mediaDevices?.getUserMedia) {
-          try {
-            activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          } catch (_) {
-            setRecordingState(false, null);
-            voiceStatus.textContent = "Izin mikrofon ditolak.";
-            return;
-          }
+        // Jika Android WebView menyediakan bridge native STT, gunakan itu
+        if (window.AndroidBridge && typeof window.AndroidBridge.startSpeech === "function") {
+          manualStop = false;
+          setRecordingState(true, dir, "Merekam (Native)...");
+          const langCode = dir === "foreign" ? foreignLang.value : "id-ID";
+          window.AndroidBridge.startSpeech(dir, langCode);
+          return;
+        }
+
+        if (!SpeechRecognition) {
+          setRecordingState(false, null, "SpeechRecognition tidak didukung di browser/WebView ini. Ketik manual.");
+          return;
         }
 
         const inputEl = dir === "foreign" ? foreignInput : idInput;
         const langCode = dir === "foreign" ? foreignLang.value : "id-ID";
-
-        if (!SpeechRecognition) {
-          setRecordingState(true, dir);
-          voiceStatus.textContent = "SpeechRecognition tidak tersedia di WebView ini; ketik atau gunakan Ucapkan.";
-          return;
-        }
+        finalTranscriptBuffer = inputEl.value.trim() ? inputEl.value.trim() + " " : "";
 
         const rec = new SpeechRecognition();
         rec.lang = langCode;
         rec.interimResults = true;
-        rec.continuous = true;
+        rec.maxAlternatives = 1;
+        // continuous=false jauh lebih stabil di Android Chrome & WebView
+        rec.continuous = false;
 
-        rec.onresult = (event) => {
-          let transcript = "";
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            transcript += event.results[i][0].transcript;
-          }
-          inputEl.value = transcript.trim();
-          runTranslationForDir(dir);
+        manualStop = false;
+
+        rec.onstart = () => {
+          setRecordingState(true, dir, `Mendengarkan (${langCode})...`);
         };
 
-        rec.onerror = () => {
-          stopRecording();
+        rec.onresult = (event) => {
+          let interim = "";
+          let finalPart = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            const txt = res[0]?.transcript || "";
+            if (res.isFinal) {
+              finalPart += txt + " ";
+            } else {
+              interim += txt;
+            }
+          }
+          if (finalPart) {
+            finalTranscriptBuffer += finalPart;
+          }
+          const combined = (finalTranscriptBuffer + interim).trim();
+          if (combined) {
+            inputEl.value = combined;
+            scheduleTranslate(dir, 250);
+          }
+        };
+
+        rec.onerror = (event) => {
+          const err = event?.error || "error";
+          let msg = `Gagal merekam (${err}).`;
+          if (err === "not-allowed" || err === "service-not-allowed") {
+            msg = "Izin mikrofon ditolak. Aktifkan izin Mikrofon di pengaturan.";
+          } else if (err === "no-speech") {
+            msg = "Tidak ada suara terdeteksi. Coba bicara lebih dekat.";
+          } else if (err === "audio-capture") {
+            msg = "Mikrofon tidak terdeteksi.";
+          } else if (err === "network") {
+            msg = "Koneksi STT terputus. Coba ketik manual atau cek internet.";
+          }
+          stopRecording(msg);
         };
 
         rec.onend = () => {
-          releaseStream();
-          setRecordingState(false, null);
+          const hadText = Boolean(inputEl.value.trim());
+          activeRecognition = null;
+          setRecordingState(false, null, hadText ? "Rekaman selesai." : "Sesi rekaman berakhir.");
+          if (hadText) {
+            runTranslationForDir(dir, true);
+          }
         };
 
         activeRecognition = rec;
-        setRecordingState(true, dir);
+        setRecordingState(true, dir, "Memulai mikrofon...");
         try {
           rec.start();
-        } catch (_) {
-          stopRecording();
+        } catch (err) {
+          stopRecording("Gagal memulai mikrofon. Coba tekan Bicara lagi.");
         }
       }
 
+      // Callback opsional untuk Android WebView native STT
+      window.onNativeSpeechResult = (dir, text) => {
+        const inputEl = dir === "foreign" ? foreignInput : idInput;
+        inputEl.value = (text || "").trim();
+        setRecordingState(false, null, "Rekaman selesai.");
+        runTranslationForDir(dir, true);
+      };
+
+      window.onNativeSpeechError = (msg) => {
+        setRecordingState(false, null, msg || "Gagal merekam.");
+      };
+
+      function pickVoice(langCode) {
+        refreshVoices();
+        const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis?.getVoices() || []);
+        if (!voices.length) return null;
+        const exact = voices.find((v) => v.lang && v.lang.toLowerCase() === langCode.toLowerCase());
+        if (exact) return exact;
+        const prefix = langCode.split("-")[0].toLowerCase();
+        return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+      }
+
       function speakDir(dir) {
-        if (!("speechSynthesis" in window)) return;
-        const text = (dir === "foreign" ? foreignOut.textContent : idOut.textContent).trim();
-        if (!text) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = dir === "foreign" ? "id-ID" : foreignLang.value;
-        utter.rate = parseFloat(ttsRate.value) || 1;
-        window.speechSynthesis.speak(utter);
+        const outEl = dir === "foreign" ? foreignOut : idOut;
+        if (outEl.dataset.empty === "1") {
+          voiceStatus.textContent = "Belum ada teks terjemahan untuk diucapkan.";
+          return;
+        }
+        const rawText = outEl.textContent.replace(/^\[Offline\]\s*/i, "").trim();
+        if (!rawText) {
+          voiceStatus.textContent = "Teks kosong.";
+          return;
+        }
+
+        const langCode = dir === "foreign" ? "id-ID" : foreignLang.value;
+        const rate = parseFloat(ttsRate.value) || 1;
+
+        // Fallback ke Android TTS native jika tersedia
+        if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
+          voiceStatus.textContent = `Mengucapkan (${langCode})...`;
+          window.AndroidBridge.speak(rawText, langCode, rate);
+          return;
+        }
+
+        if (!("speechSynthesis" in window)) {
+          voiceStatus.textContent = "TTS tidak didukung di perangkat ini.";
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (_) {}
+
+        const utter = new SpeechSynthesisUtterance(rawText);
+        utter.lang = langCode;
+        utter.rate = rate;
+        utter.pitch = 1;
+        utter.volume = 1;
+
+        const chosenVoice = pickVoice(langCode);
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+        }
+
+        activeUtterance = utter;
+        utter.onstart = () => {
+          voiceStatus.textContent = `Mengucapkan (${langCode})...`;
+        };
+        utter.onend = () => {
+          activeUtterance = null;
+          voiceStatus.textContent = "Siap";
+        };
+        utter.onerror = (e) => {
+          activeUtterance = null;
+          voiceStatus.textContent = `TTS gagal (${e?.error || "cek suara sistem HP"}).`;
+        };
+
+        setTimeout(() => {
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            voiceStatus.textContent = "Gagal memutar suara TTS.";
+          }
+        }, 60);
       }
 
       document.querySelectorAll("[data-action]").forEach((btn) => {
@@ -680,7 +833,7 @@
           const action = btn.dataset.action;
           const dir = btn.dataset.dir;
           if (action === "speak") startRecording(dir);
-          if (action === "stop") stopRecording();
+          if (action === "stop") stopRecording("Dihentikan oleh pengguna.");
           if (action === "listen") speakDir(dir);
         });
       });
