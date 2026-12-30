@@ -8,8 +8,13 @@ import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -25,8 +30,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
+import java.util.Locale
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         private const val TARGET_URL = "https://thebestmygame.github.io/Bahasa-App/"
@@ -35,16 +41,29 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var loadingBar: ProgressBar
-    private var pendingPermissionRequest: PermissionRequest? = null
+
+    private var pendingWebPermission: PermissionRequest? = null
+    private var pendingSpeechDir: String = "id"
+    private var pendingSpeechLang: String = "id-ID"
+
+    private var tts: TextToSpeech? = null
+    private var ttsReady: Boolean = false
+
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var isListeningNative: Boolean = false
 
     private val audioPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            val request = pendingPermissionRequest
-            pendingPermissionRequest = null
+            val webReq = pendingWebPermission
+            pendingWebPermission = null
+            if (webReq != null) {
+                if (granted) webReq.grant(webReq.resources) else webReq.deny()
+            }
+
             if (granted) {
-                request?.grant(request.resources)
+                startNativeSpeechInternal(pendingSpeechDir, pendingSpeechLang)
             } else {
-                request?.deny()
+                sendSpeechErrorToJs("Izin mikrofon ditolak.")
                 Toast.makeText(
                     this,
                     "Izin mikrofon diperlukan untuk fitur bicara.",
@@ -61,6 +80,8 @@ class MainActivity : AppCompatActivity() {
         webView = findViewById(R.id.webView)
         loadingBar = findViewById(R.id.loadingBar)
 
+        tts = TextToSpeech(this, this)
+
         configureWebView()
         configureBackNavigation()
 
@@ -68,6 +89,13 @@ class MainActivity : AppCompatActivity() {
             webView.restoreState(savedInstanceState)
         } else {
             webView.loadUrl(TARGET_URL)
+        }
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            ttsReady = true
+            tts?.language = Locale("id", "ID")
         }
     }
 
@@ -101,6 +129,8 @@ class MainActivity : AppCompatActivity() {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, false)
         }
+
+        webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -157,9 +187,160 @@ class MainActivity : AppCompatActivity() {
                 if (isGranted) {
                     request.grant(request.resources)
                 } else {
-                    pendingPermissionRequest = request
+                    pendingWebPermission = request
                     audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
+            }
+        }
+    }
+
+    private fun mapLocale(langCode: String): Locale {
+        return when (langCode.lowercase(Locale.ROOT)) {
+            "id", "id-id" -> Locale("id", "ID")
+            "en", "en-us" -> Locale.US
+            "en-gb" -> Locale.UK
+            "ja", "ja-jp" -> Locale.JAPAN
+            "zh", "zh-cn" -> Locale.SIMPLIFIED_CHINESE
+            "ko", "ko-kr" -> Locale.KOREA
+            "ar", "ar-sa" -> Locale("ar", "SA")
+            else -> Locale.forLanguageTag(langCode)
+        }
+    }
+
+    private fun startNativeSpeechInternal(dir: String, langCode: String) {
+        runOnUiThread {
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                sendSpeechErrorToJs("SpeechRecognizer native tidak tersedia di HP ini.")
+                return@runOnUiThread
+            }
+
+            stopNativeSpeechInternal()
+            pendingSpeechDir = dir
+            pendingSpeechLang = langCode
+
+            val recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+            recognizer.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(params: Bundle?) {}
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(rmsdB: Float) {}
+                override fun onBufferReceived(buffer: ByteArray?) {}
+                override fun onEndOfSpeech() {
+                    isListeningNative = false
+                }
+
+                override fun onError(error: Int) {
+                    isListeningNative = false
+                    sendSpeechErrorToJs("Rekaman gagal (kode: $error).")
+                }
+
+                override fun onResults(results: Bundle?) {
+                    isListeningNative = false
+                    val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val text = matches?.firstOrNull().orEmpty()
+                    sendSpeechResultToJs(pendingSpeechDir, text)
+                }
+
+                override fun onPartialResults(partialResults: Bundle?) {
+                    val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    val text = matches?.firstOrNull().orEmpty()
+                    if (text.isNotBlank()) {
+                        sendSpeechResultToJs(pendingSpeechDir, text)
+                    }
+                }
+
+                override fun onEvent(eventType: Int, params: Bundle?) {}
+            })
+
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, langCode)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, langCode)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            }
+
+            speechRecognizer = recognizer
+            isListeningNative = true
+            recognizer.startListening(intent)
+        }
+    }
+
+    private fun stopNativeSpeechInternal() {
+        runOnUiThread {
+            isListeningNative = false
+            try {
+                speechRecognizer?.stopListening()
+                speechRecognizer?.cancel()
+                speechRecognizer?.destroy()
+            } catch (_: Exception) {
+            } finally {
+                speechRecognizer = null
+            }
+        }
+    }
+
+    private fun sendSpeechResultToJs(dir: String, text: String) {
+        val escapedDir = escapeJs(dir)
+        val escapedText = escapeJs(text)
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.onNativeSpeechResult && window.onNativeSpeechResult('$escapedDir', '$escapedText');",
+                null
+            )
+        }
+    }
+
+    private fun sendSpeechErrorToJs(message: String) {
+        val escapedMsg = escapeJs(message)
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.onNativeSpeechError && window.onNativeSpeechError('$escapedMsg');",
+                null
+            )
+        }
+    }
+
+    private fun escapeJs(value: String): String {
+        return value
+            .replace("\\", "\\\\")
+            .replace("'", "\\'")
+            .replace("\n", " ")
+            .replace("\r", " ")
+    }
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun startSpeech(dir: String, langCode: String) {
+            pendingSpeechDir = dir
+            pendingSpeechLang = langCode
+            val granted = ContextCompat.checkSelfPermission(
+                this@MainActivity,
+                Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (granted) {
+                startNativeSpeechInternal(dir, langCode)
+            } else {
+                runOnUiThread {
+                    audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stopSpeech() {
+            stopNativeSpeechInternal()
+        }
+
+        @JavascriptInterface
+        fun speak(text: String, langCode: String, rate: Float) {
+            runOnUiThread {
+                val engine = tts ?: return@runOnUiThread
+                if (!ttsReady) return@runOnUiThread
+                val locale = mapLocale(langCode)
+                engine.language = locale
+                engine.setSpeechRate(rate.coerceIn(0.5f, 2.0f))
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "free_tts_${System.currentTimeMillis()}")
             }
         }
     }
@@ -167,6 +348,10 @@ class MainActivity : AppCompatActivity() {
     private fun configureBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (isListeningNative) {
+                    stopNativeSpeechInternal()
+                    return
+                }
                 if (webView.canGoBack()) {
                     webView.goBack()
                 } else {
@@ -199,11 +384,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        stopNativeSpeechInternal()
         webView.onPause()
         super.onPause()
     }
 
     override fun onDestroy() {
+        stopNativeSpeechInternal()
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
         webView.stopLoading()
         webView.webChromeClient = null
         webView.destroy()
