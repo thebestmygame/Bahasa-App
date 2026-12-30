@@ -22,18 +22,21 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Gradle CLI if wrapper jar is missing
-        if: hashFiles('android/gradle/wrapper/gradle-wrapper.jar') == ''
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle 8.9 & regenerate clean wrapper
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gradle
-          gradle wrapper --gradle-version 8.9 --distribution-type bin -p android
+          set -e
+          GRADLE_ZIP="gradle-8.9-bin.zip"
+          curl -fsSL "https://services.gradle.org/distributions/${GRADLE_ZIP}" -o "/tmp/${GRADLE_ZIP}"
+          mkdir -p /opt/gradle
+          unzip -q -o "/tmp/${GRADLE_ZIP}" -d /opt/gradle
+          GRADLE_BIN="/opt/gradle/gradle-8.9/bin/gradle"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Make gradlew executable
-        run: chmod +x android/gradlew
+          rm -f android/gradle/wrapper/gradle-wrapper.jar
+          "${GRADLE_BIN}" wrapper --gradle-version 8.9 --distribution-type bin -p android
+          chmod +x android/gradlew
 
       - name: Build Debug APK
         working-directory: android
