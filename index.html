@@ -20,10 +20,7 @@
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -42,7 +39,7 @@
       max-width: 540px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding: 14px 14px 104px;
+      padding: 14px 14px 108px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -64,18 +61,10 @@
       margin-bottom: 10px;
     }
 
-    .label {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      color: var(--accent-blue);
-    }
+    .label { font-size: 13px; font-weight: 700; color: var(--accent-blue); }
+    .label.mine { color: var(--accent-green); }
 
-    .label.mine {
-      color: var(--accent-green);
-    }
-
-    select, textarea {
+    select, textarea, input[type="search"] {
       width: 100%;
       background: var(--card-2);
       color: var(--text);
@@ -85,19 +74,9 @@
       outline: none;
     }
 
-    select {
-      width: auto;
-      max-width: 58%;
-      padding: 7px 10px;
-      font-weight: 600;
-    }
-
-    textarea {
-      min-height: 92px;
-      padding: 12px;
-      resize: vertical;
-      line-height: 1.45;
-    }
+    select { width: auto; max-width: 58%; padding: 7px 10px; font-weight: 600; }
+    textarea { min-height: 88px; padding: 12px; resize: vertical; line-height: 1.45; }
+    input[type="search"] { padding: 11px 12px; margin-bottom: 10px; }
 
     .out-box {
       margin-top: 8px;
@@ -105,19 +84,14 @@
       border-radius: 12px;
       background: rgba(11, 16, 32, 0.72);
       border: 1px dashed rgba(255, 255, 255, 0.16);
-      min-height: 62px;
-      font-size: 16px;
+      min-height: 58px;
+      font-size: 15px;
       line-height: 1.5;
       color: #dbeafe;
       word-break: break-word;
     }
 
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
 
     button {
       border: 0;
@@ -129,15 +103,8 @@
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
-
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    button:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .btn-speak { background: linear-gradient(135deg, #16a34a, #22c55e); }
     .btn-stop  { background: linear-gradient(135deg, #dc2626, #ef4444); }
@@ -154,61 +121,50 @@
       gap: 8px;
     }
 
-    .wave {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      height: 14px;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    body.is-recording .wave {
-      opacity: 1;
-    }
-
-    .wave span {
-      width: 3px;
-      height: 100%;
-      border-radius: 99px;
-      background: var(--accent-green);
-      animation: pulse 0.8s infinite ease-in-out;
-    }
+    .wave { display: inline-flex; align-items: center; gap: 3px; height: 14px; opacity: 0; transition: opacity 0.2s ease; }
+    body.is-recording .wave { opacity: 1; }
+    .wave span { width: 3px; height: 100%; border-radius: 99px; background: var(--accent-green); animation: pulse 0.8s infinite ease-in-out; }
     .wave span:nth-child(2) { animation-delay: 0.15s; background: var(--accent-blue); }
     .wave span:nth-child(3) { animation-delay: 0.3s; background: var(--accent-orange); }
+    @keyframes pulse { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
 
-    @keyframes pulse {
-      0%, 100% { transform: scaleY(0.3); }
-      50% { transform: scaleY(1); }
-    }
+    .panel { display: none; }
+    .panel.active { display: block; }
 
-    .panel {
-      display: none;
-    }
-    .panel.active {
-      display: block;
-    }
-
-    .pack-row {
+    .pack-row, .dict-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--border);
+      font-size: 14px;
     }
-    .pack-row:last-child { border-bottom: 0; }
+    .pack-row:last-child, .dict-row:last-child { border-bottom: 0; }
 
-    .history-item {
-      padding: 10px;
-      border-radius: 12px;
+    .tense-card {
       background: var(--card-2);
-      margin-bottom: 8px;
-      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
+    .tense-title { font-weight: 800; color: var(--accent-blue); font-size: 14px; }
+    .tense-formula {
+      margin: 6px 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(11, 16, 32, 0.75);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #fde68a;
+      white-space: pre-line;
+    }
+    .tense-desc { font-size: 13px; color: var(--muted); }
+    .tense-ex { margin-top: 6px; font-size: 13px; font-style: italic; color: #dbeafe; }
 
-    /* Floating Bubble Menu */
+    .history-item { padding: 10px; border-radius: 12px; background: var(--card-2); margin-bottom: 8px; font-size: 13px; }
+
     .bubble-wrap {
       position: fixed;
       right: 18px;
@@ -220,27 +176,21 @@
       gap: 10px;
       transition: opacity 0.35s ease;
     }
-
-    .bubble-wrap.is-dimmed:not(.is-open) {
-      opacity: 0.55;
-    }
+    .bubble-wrap.is-dimmed:not(.is-open) { opacity: 0.55; }
 
     .bubble-menu {
       display: none;
       flex-direction: column;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.96);
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.97);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 10px;
-      min-width: 205px;
+      min-width: 225px;
       box-shadow: var(--shadow);
       backdrop-filter: blur(10px);
     }
-
-    .bubble-menu.open {
-      display: flex;
-    }
+    .bubble-menu.open { display: flex; }
 
     .bubble-menu button {
       text-align: left;
@@ -250,11 +200,7 @@
       border: 1px solid var(--border);
       font-size: 13px;
     }
-
-    .bubble-menu button.active-tab {
-      border-color: var(--accent-blue);
-      box-shadow: inset 0 0 0 1px var(--accent-blue);
-    }
+    .bubble-menu button.active-tab { border-color: var(--accent-blue); box-shadow: inset 0 0 0 1px var(--accent-blue); }
 
     .bubble-btn {
       width: 66px;
@@ -274,7 +220,6 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       background: conic-gradient(#111827 0 120deg, #ffffff 120deg 240deg, #15803d 240deg 360deg);
     }
-
     .bubble-btn::after {
       content: "";
       position: absolute;
@@ -282,33 +227,28 @@
       border-radius: 50%;
       background: radial-gradient(circle at 30% 25%, rgba(220, 38, 38, 0.45), rgba(11, 16, 32, 0.94));
     }
-
     body.is-offline .bubble-btn::after {
       background: radial-gradient(circle at 30% 25%, rgba(249, 115, 22, 0.6), rgba(28, 12, 10, 0.95));
     }
-
-    .bubble-btn span {
-      position: relative;
-      z-index: 1;
-    }
+    .bubble-btn span { position: relative; z-index: 1; }
   </style>
 </head>
 <body>
   <main class="app">
-    <!-- Panel 1: Percakapan Dua Arah -->
+    <!-- Panel 1: Percakapan -->
     <section id="panel-chat" class="panel active">
       <div class="card">
         <div class="card-head">
           <span class="label">Lawan Bicara → Indonesia</span>
           <select id="foreignLang">
-            <option value="en-US">Inggris (EN)</option>
+            <option value="en-US" selected>Inggris (EN - Offline Utama)</option>
             <option value="ja-JP">Jepang (JA)</option>
             <option value="zh-CN">Mandarin (ZH)</option>
             <option value="ko-KR">Korea (KO)</option>
             <option value="ar-SA">Arab (AR)</option>
           </select>
         </div>
-        <textarea id="foreignInput" placeholder="Tekan Bicara untuk merekam ucapan lawan bicara atau ketik di sini..."></textarea>
+        <textarea id="foreignInput" placeholder="Tekan Bicara untuk merekam bahasa Inggris lawan bicara atau ketik di sini..."></textarea>
         <div class="controls">
           <button type="button" class="btn-speak" data-dir="foreign" data-action="speak">Bicara</button>
           <button type="button" class="btn-stop" data-dir="foreign" data-action="stop" disabled>Berhenti</button>
@@ -317,10 +257,10 @@
         <div id="foreignOut" class="out-box" data-empty="1">Terjemahan Indonesia akan muncul di sini.</div>
       </div>
 
-      <div class="card" style="margin-top: 12px;">
+      <div class="card">
         <div class="card-head">
           <span class="label mine">Saya (Indonesia) → Bahasa Mereka</span>
-          <span id="netBadge" style="font-size:12px;color:var(--accent-blue);">Online</span>
+          <span id="netBadge" style="font-size:12px;color:var(--accent-green);">Offline Utama</span>
         </div>
         <textarea id="idInput" placeholder="Tekan Bicara untuk merekam bahasa Indonesia Anda atau ketik di sini..."></textarea>
         <div class="controls">
@@ -328,9 +268,9 @@
           <button type="button" class="btn-stop" data-dir="id" data-action="stop" disabled>Berhenti</button>
           <button type="button" class="btn-play" data-dir="id" data-action="listen">Ucapkan</button>
         </div>
-        <div id="idOut" class="out-box" data-empty="1">Terjemahan bahasa target akan muncul di sini.</div>
+        <div id="idOut" class="out-box" data-empty="1">Terjemahan bahasa Inggris akan muncul di sini.</div>
         <div class="status-line">
-          <span id="voiceStatus">Siap</span>
+          <span id="voiceStatus">Siap (Mode Offline Utama)</span>
           <div class="wave" aria-hidden="true"><span></span><span></span><span></span></div>
         </div>
       </div>
@@ -341,13 +281,37 @@
       <div class="card">
         <div class="card-head">
           <span class="label">Paket Bahasa Offline</span>
-          <button type="button" class="btn-ghost" id="btnClosePanel1" style="padding:6px 10px;">Kembali</button>
+          <button type="button" class="btn-ghost btn-back" style="padding:6px 10px;">Kembali</button>
         </div>
         <div id="packList"></div>
       </div>
     </section>
 
-    <!-- Panel 3: Riwayat -->
+    <!-- Panel 3: Kamus EN -> ID Offline -->
+    <section id="panel-dict" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="label">Kamus Inggris → Indonesia (Offline)</span>
+          <button type="button" class="btn-ghost btn-back" style="padding:6px 10px;">Kembali</button>
+        </div>
+        <input id="dictSearch" type="search" placeholder="Cari kata Inggris, istilah servis, atau arti Indonesia..." />
+        <div id="dictList"></div>
+      </div>
+    </section>
+
+    <!-- Panel 4: 16 Tenses -->
+    <section id="panel-tenses" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="label">Rumus 16 Tenses & Maksudnya</span>
+          <button type="button" class="btn-ghost btn-back" style="padding:6px 10px;">Kembali</button>
+        </div>
+        <input id="tenseSearch" type="search" placeholder="Cari nama tense, rumus, atau contoh..." />
+        <div id="tenseList"></div>
+      </div>
+    </section>
+
+    <!-- Panel 5: Riwayat -->
     <section id="panel-history" class="panel">
       <div class="card">
         <div class="card-head">
@@ -358,12 +322,16 @@
       </div>
     </section>
 
-    <!-- Panel 4: Pengaturan -->
+    <!-- Panel 6: Pengaturan -->
     <section id="panel-settings" class="panel">
       <div class="card">
         <div class="card-head">
-          <span class="label">Pengaturan Suara</span>
-          <button type="button" class="btn-ghost" id="btnClosePanel2" style="padding:6px 10px;">Kembali</button>
+          <span class="label">Pengaturan Suara & Mode</span>
+          <button type="button" class="btn-ghost btn-back" style="padding:6px 10px;">Kembali</button>
+        </div>
+        <div class="pack-row">
+          <span>Fallback Online (Jika Kosong di Offline)</span>
+          <input type="checkbox" id="useOnlineFallback" />
         </div>
         <div class="pack-row">
           <span>Kecepatan Bicara (TTS)</span>
@@ -381,10 +349,11 @@
     </section>
   </main>
 
-  <!-- Floating Bubble Menu -->
   <div id="elsBubble" class="bubble-wrap" aria-label="Menu Navigasi">
     <nav id="bubbleMenu" class="bubble-menu" hidden>
       <button type="button" data-panel="panel-chat" class="active-tab">Percakapan</button>
+      <button type="button" data-panel="panel-dict">Kamus EN → ID (Offline)</button>
+      <button type="button" data-panel="panel-tenses">16 Tenses</button>
       <button type="button" data-panel="panel-offline">Unduh Bahasa Offline</button>
       <button type="button" data-panel="panel-history">Riwayat</button>
       <button type="button" data-panel="panel-settings">Pengaturan</button>
@@ -397,16 +366,130 @@
 
   <script>
     (() => {
-      const STORAGE_PACKS = "free_offline_packs_v1";
+      const STORAGE_PACKS = "free_offline_packs_en_v2";
       const STORAGE_HISTORY = "free_history_v1";
 
-      const DEFAULT_PACKS = {
-        "en-US": { name: "Inggris (EN)", phrases: { "halo": "hello", "terima kasih": "thank you", "permisi": "excuse me", "berapa harganya": "how much is this" } },
-        "ja-JP": { name: "Jepang (JA)", phrases: { "halo": "こんにちは", "terima kasih": "ありがとうございます", "permisi": "すみません", "berapa harganya": "いくらですか" } },
-        "zh-CN": { name: "Mandarin (ZH)", phrases: { "halo": "你好", "terima kasih": "谢谢", "permisi": "不好意思", "berapa harganya": "多少钱" } },
-        "ko-KR": { name: "Korea (KO)", phrases: { "halo": "안녕하세요", "terima kasih": "감사합니다", "permisi": "실례합니다", "berapa harganya": "얼마예요" } },
-        "ar-SA": { name: "Arab (AR)", phrases: { "halo": "مرحبا", "terima kasih": "شكرا", "permisi": "عذرا", "berapa harganya": "بكم هذا" } }
+      const EN_FULL_PACK = {
+        name: "Inggris Full Pack (Offline Utama)",
+        phrases: {
+          "halo": "hello",
+          "selamat pagi": "good morning",
+          "selamat siang": "good afternoon",
+          "selamat sore": "good afternoon",
+          "selamat malam": "good evening",
+          "apa kabar": "how are you",
+          "kabar baik": "i am doing well",
+          "terima kasih": "thank you",
+          "sama-sama": "you are welcome",
+          "permisi": "excuse me",
+          "maaf": "sorry",
+          "ya": "yes",
+          "tidak": "no",
+          "berapa harganya": "how much is this",
+          "saya tidak mengerti": "i do not understand",
+          "tolong ulangi": "please repeat that",
+          "bicara pelan": "please speak slowly",
+          "di mana toilet": "where is the restroom",
+          "sampai jumpa": "see you later",
+          "jadwal kunjungan": "visit schedule",
+          "teknisi lapangan": "field technician",
+          "cek mesin": "check the machine",
+          "mesin error": "machine error",
+          "kode error": "error code",
+          "perbaikan darurat": "emergency repair",
+          "perawatan rutin": "preventive maintenance",
+          "ganti spare part": "replace spare part",
+          "stok spare part": "spare part stock",
+          "penawaran harga": "price quotation",
+          "laporan servis": "service report",
+          "mesin sudah normal": "the machine is back to normal",
+          "butuh waktu berapa lama": "how long will it take",
+          "mohon tanda tangan di sini": "please sign here",
+          "mesin cuci": "washing machine",
+          "pengering": "dryer",
+          "setrika uap": "steam iron",
+          "boiler": "boiler",
+          "katup solenoid": "solenoid valve",
+          "sensor suhu": "temperature sensor",
+          "panel kontrol": "control panel",
+          "uji coba selesai": "test run completed",
+          "saya perlu bantuan": "i need help",
+          "kapan teknisi datang": "when will the technician arrive",
+          "sudah diperbaiki": "it has been repaired",
+          "belum selesai": "not finished yet",
+          "mohon tunggu sebentar": "please wait a moment"
+        },
+        wordsIdToEn: {
+          "saya": "i", "aku": "i", "kamu": "you", "anda": "you", "kami": "we", "kita": "we",
+          "mereka": "they", "dia": "he/she", "ini": "this", "itu": "that", "ada": "there is",
+          "tidak": "not", "bisa": "can", "perlu": "need", "butuh": "need", "mau": "want",
+          "sudah": "already", "belum": "not yet", "sedang": "currently", "akan": "will",
+          "hari": "day", "besok": "tomorrow", "kemarin": "yesterday", "jam": "hour",
+          "waktu": "time", "harga": "price", "biaya": "cost", "mesin": "machine",
+          "alat": "equipment", "komponen": "component", "suku cadang": "spare part",
+          "rusak": "broken", "perbaiki": "repair", "perbaikan": "repair", "cek": "check",
+          "periksa": "inspect", "bersih": "clean", "bersihkan": "clean", "nyala": "on",
+          "mati": "off", "panas": "hot", "dingin": "cold", "air": "water", "uap": "steam",
+          "listrik": "power", "tegangan": "voltage", "tekanan": "pressure", "bocor": "leak",
+          "suara": "sound", "getaran": "vibration", "kantor": "office", "gudang": "warehouse",
+          "pelanggan": "customer", "klien": "client", "jadwal": "schedule", "kunjungan": "visit",
+          "laporan": "report", "tanda tangan": "signature", "tolong": "please", "mohon": "please"
+        }
       };
+
+      const DEFAULT_PACKS = {
+        "en-US": EN_FULL_PACK,
+        "ja-JP": { name: "Jepang (JA)", phrases: { "halo": "こんにちは", "terima kasih": "ありがとうございます", "cek mesin": "機械を点検する" } },
+        "zh-CN": { name: "Mandarin (ZH)", phrases: { "halo": "你好", "terima kasih": "谢谢", "cek mesin": "检查机器" } },
+        "ko-KR": { name: "Korea (KO)", phrases: { "halo": "안녕하세요", "terima kasih": "감사합니다", "cek mesin": "기계 점검" } },
+        "ar-SA": { name: "Arab (AR)", phrases: { "halo": "مرحبا", "terima kasih": "شكرا", "cek mesin": "فحص الجهاز" } }
+      };
+
+      const DICT_EN_ID = [
+        ["accept","menerima"],["adjust","menyetel / menyesuaikan"],["alarm","alarm / peringatan"],
+        ["approve","menyetujui"],["arrive","tiba / datang"],["assemble","merakit"],
+        ["available","tersedia"],["backup","cadangan"],["bearing","bantalan"],["belt","sabuk / v-belt"],
+        ["boiler","ketel uap / boiler"],["broken","rusak"],["calibration","kalibrasi"],
+        ["check","memeriksa / mengecek"],["clean","membersihkan"],["complete","menyelesaikan"],
+        ["component","komponen"],["confirm","mengonfirmasi"],["connect","menyambungkan"],
+        ["contract","kontrak"],["control panel","panel kontrol"],["cost","biaya"],
+        ["customer","pelanggan"],["deliver","mengirim / mengantar"],["delivery note","surat jalan"],
+        ["disconnect","memutuskan sambungan"],["downtime","waktu henti mesin"],["drain","menguras"],
+        ["dryer","mesin pengering"],["error code","kode error"],["fault","gangguan / kerusakan"],
+        ["field technician","teknisi lapangan"],["filter","saringan"],["fix","memperbaiki"],
+        ["fuse","sekring"],["gasket","paking"],["heater","pemanas"],["hose","selang"],
+        ["install","memasang"],["inspect","menginspeksi"],["invoice","faktur / tagihan"],
+        ["leak","bocor"],["maintenance","perawatan"],["manual","buku panduan"],["measure","mengukur"],
+        ["motor","motor penggerak"],["need","membutuhkan"],["nozzle","nosel"],["normal","normal"],
+        ["order","memesan"],["overheat","terlalu panas"],["part number","nomor suku cadang"],
+        ["pressure","tekanan"],["preventive maintenance","perawatan pencegahan"],["pump","pompa"],
+        ["quotation","penawaran harga"],["relay","relai"],["repair","perbaikan"],["replace","mengganti"],
+        ["report","laporan"],["reset","mengatur ulang"],["restart","menyalakan ulang"],
+        ["schedule","jadwal"],["sensor","sensor"],["service","layanan / servis"],
+        ["solenoid valve","katup solenoid"],["spare part","suku cadang"],["steam","uap"],
+        ["stock","stok"],["switch","sakelar"],["temperature","suhu"],["test","menguji"],
+        ["troubleshooting","pelacakan masalah"],["understand","mengerti"],["valve","katup"],
+        ["voltage","tegangan"],["warranty","garansi"],["washing machine","mesin cuci"]
+      ];
+
+      const TENSES_16 = [
+        ["Simple Present","+ S + V1(s/es)\n- S + do/does + not + V1\n? Do/Does + S + V1?","Fakta umum, kebiasaan rutin, jadwal tetap.","The technician checks the machine every morning."],
+        ["Present Continuous","+ S + am/is/are + V-ing\n- S + am/is/are + not + V-ing","Sedang terjadi sekarang atau rencana dekat.","We are replacing the valve right now."],
+        ["Present Perfect","+ S + have/has + V3\n- S + have/has + not + V3","Sudah terjadi; hasil/dampaknya masih terasa.","I have finished the service report."],
+        ["Present Perfect Continuous","+ S + have/has + been + V-ing","Sudah dimulai di masa lalu dan masih berlangsung.","They have been testing the boiler for two hours."],
+        ["Simple Past","+ S + V2\n- S + did + not + V1\n? Did + S + V1?","Kejadian selesai di waktu tertentu di masa lalu.","The error appeared yesterday."],
+        ["Past Continuous","+ S + was/were + V-ing","Sedang berlangsung saat kejadian lain di masa lalu.","I was calibrating the sensor when power dropped."],
+        ["Past Perfect","+ S + had + V3","Sudah selesai sebelum kejadian lain di masa lalu.","The unit had stopped before we arrived."],
+        ["Past Perfect Continuous","+ S + had + been + V-ing","Berlangsung lama sebelum kejadian lain di masa lalu.","He had been waiting an hour before the call."],
+        ["Simple Future","+ S + will + V1\n- S + will + not + V1","Keputusan spontan, janji, atau prediksi.","We will send the quotation today."],
+        ["Future Continuous","+ S + will + be + V-ing","Sedang berlangsung pada waktu tertentu ke depan.","At 10 AM tomorrow, we will be inspecting the dryer."],
+        ["Future Perfect","+ S + will + have + V3","Akan sudah selesai sebelum batas waktu.","By Friday, we will have completed the overhaul."],
+        ["Future Perfect Continuous","+ S + will + have + been + V-ing","Akan sudah berlangsung selama durasi tertentu.","Next month, she will have been managing the team for a year."],
+        ["Past Future","+ S + would + V1","Rencana/janji di masa lalu (reported speech).","They said they would visit on Monday."],
+        ["Past Future Continuous","+ S + would + be + V-ing","Akan sedang terjadi menurut sudut pandang masa lalu.","He thought he would be working late."],
+        ["Past Future Perfect","+ S + would + have + V3","Seharusnya sudah selesai di masa lalu.","We would have finished earlier if the part arrived."],
+        ["Past Future Perfect Continuous","+ S + would + have + been + V-ing","Pengandaian durasi di masa lalu.","They would have been running the line for 10 hours."]
+      ];
 
       const foreignLang = document.getElementById("foreignLang");
       const foreignInput = document.getElementById("foreignInput");
@@ -417,23 +500,19 @@
       const netBadge = document.getElementById("netBadge");
       const ttsRate = document.getElementById("ttsRate");
       const autoSaveHistory = document.getElementById("autoSaveHistory");
+      const useOnlineFallback = document.getElementById("useOnlineFallback");
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
       let activeRecognition = null;
-      let activeDir = null;
       let isRecording = false;
-      let manualStop = false;
       let finalTranscriptBuffer = "";
       let translateTimers = { foreign: null, id: null };
       let cachedVoices = [];
-      let activeUtterance = null;
 
       function refreshVoices() {
         if ("speechSynthesis" in window) {
           const list = window.speechSynthesis.getVoices();
-          if (list && list.length) {
-            cachedVoices = list;
-          }
+          if (list && list.length) cachedVoices = list;
         }
       }
       if ("speechSynthesis" in window) {
@@ -443,23 +522,20 @@
 
       function loadPacks() {
         try {
-          return JSON.parse(localStorage.getItem(STORAGE_PACKS)) || {};
+          const raw = JSON.parse(localStorage.getItem(STORAGE_PACKS));
+          if (!raw || !raw["en-US"]) {
+            const initial = { "en-US": EN_FULL_PACK };
+            localStorage.setItem(STORAGE_PACKS, JSON.stringify(initial));
+            return initial;
+          }
+          return raw;
         } catch (_) {
-          return {};
+          return { "en-US": EN_FULL_PACK };
         }
       }
 
-      function savePacks(packs) {
-        localStorage.setItem(STORAGE_PACKS, JSON.stringify(packs));
-      }
-
-      function loadHistory() {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_HISTORY)) || [];
-        } catch (_) {
-          return [];
-        }
-      }
+      function savePacks(packs) { localStorage.setItem(STORAGE_PACKS, JSON.stringify(packs)); }
+      function loadHistory() { try { return JSON.parse(localStorage.getItem(STORAGE_HISTORY)) || []; } catch (_) { return []; } }
 
       function pushHistory(entry) {
         if (!autoSaveHistory.checked) return;
@@ -482,7 +558,7 @@
           row.innerHTML = `
             <div>
               <div style="font-weight:700;">${info.name}</div>
-              <div style="font-size:12px;color:var(--muted);">${installed ? "Tersimpan di memori lokal" : "Belum diunduh"}</div>
+              <div style="font-size:12px;color:var(--muted);">${installed ? "Aktif di memori lokal" : "Belum diunduh"}</div>
             </div>
             <button type="button" class="${installed ? "btn-ghost" : "btn-speak"}" data-pack="${code}">
               ${installed ? "Hapus" : "Unduh"}
@@ -490,6 +566,29 @@
           `;
           container.appendChild(row);
         });
+      }
+
+      function renderDict() {
+        const q = document.getElementById("dictSearch").value.trim().toLowerCase();
+        const list = DICT_EN_ID.filter(([en, id]) => en.toLowerCase().includes(q) || id.toLowerCase().includes(q));
+        document.getElementById("dictList").innerHTML = list.length
+          ? list.map(([en, id]) => `<div class="dict-row"><b>${en}</b><span style="color:var(--muted);text-align:right;">${id}</span></div>`).join("")
+          : '<div style="color:var(--muted);font-size:13px;">Kata tidak ditemukan.</div>';
+      }
+
+      function renderTenses() {
+        const q = document.getElementById("tenseSearch").value.trim().toLowerCase();
+        const list = TENSES_16.filter(([n, f, m, e]) => (n + f + m + e).toLowerCase().includes(q));
+        document.getElementById("tenseList").innerHTML = list.length
+          ? list.map(([n, f, m, e]) => `
+              <div class="tense-card">
+                <div class="tense-title">${n}</div>
+                <div class="tense-formula">${f}</div>
+                <div class="tense-desc">${m}</div>
+                <div class="tense-ex">${e}</div>
+              </div>
+            `).join("")
+          : '<div style="color:var(--muted);font-size:13px;">Tense tidak ditemukan.</div>';
       }
 
       function renderHistory() {
@@ -508,16 +607,16 @@
         `).join("");
       }
 
+      document.getElementById("dictSearch").addEventListener("input", renderDict);
+      document.getElementById("tenseSearch").addEventListener("input", renderTenses);
+
       document.getElementById("packList").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-pack]");
         if (!btn) return;
         const code = btn.dataset.pack;
         const saved = loadPacks();
-        if (saved[code]) {
-          delete saved[code];
-        } else {
-          saved[code] = DEFAULT_PACKS[code];
-        }
+        if (saved[code]) delete saved[code];
+        else saved[code] = DEFAULT_PACKS[code];
         savePacks(saved);
         renderPacks();
       });
@@ -530,78 +629,77 @@
       function updateNetworkUI() {
         const online = navigator.onLine;
         document.body.classList.toggle("is-offline", !online);
-        netBadge.textContent = online ? "Online" : "Offline";
-        netBadge.style.color = online ? "var(--accent-blue)" : "var(--accent-orange)";
+        netBadge.textContent = online ? "Offline Utama (Online OK)" : "Offline";
+        netBadge.style.color = online ? "var(--accent-green)" : "var(--accent-orange)";
       }
       window.addEventListener("online", updateNetworkUI);
       window.addEventListener("offline", updateNetworkUI);
 
-      function setRecordingState(recording, dir = null, statusText = null) {
-        isRecording = recording;
-        activeDir = recording ? dir : null;
-        document.body.classList.toggle("is-recording", recording);
-
-        document.querySelectorAll('[data-action="speak"]').forEach((b) => {
-          b.disabled = recording;
-        });
-        document.querySelectorAll('[data-action="stop"]').forEach((b) => {
-          b.disabled = !(recording && b.dataset.dir === dir);
-        });
-        if (statusText) {
-          voiceStatus.textContent = statusText;
-        } else {
-          voiceStatus.textContent = recording
-            ? `Merekam (${dir === "id" ? "Indonesia" : foreignLang.value})...`
-            : "Siap";
-        }
+      function normalizeText(str) {
+        return str.toLowerCase().replace(/[.,!?؟。、]+/g, " ").replace(/\s+/g, " ").trim();
       }
 
-      function stopRecording(statusMsg = null) {
-        manualStop = true;
-        if (activeRecognition) {
-          try { activeRecognition.onresult = null; } catch (_) {}
-          try { activeRecognition.onerror = null; } catch (_) {}
-          try { activeRecognition.onend = null; } catch (_) {}
-          try { activeRecognition.stop(); } catch (_) {}
-          try { activeRecognition.abort(); } catch (_) {}
-          activeRecognition = null;
+      function translateOfflineEnglish(clean, fromCode, toCode) {
+        const packs = loadPacks();
+        const enPack = packs["en-US"] || EN_FULL_PACK;
+        const norm = normalizeText(clean);
+
+        if (fromCode === "id-ID" && toCode.startsWith("en")) {
+          if (enPack.phrases?.[norm]) return enPack.phrases[norm];
+          const entries = Object.entries(enPack.phrases || {}).sort((a, b) => b[0].length - a[0].length);
+          let out = norm;
+          let matched = false;
+          for (const [idPhrase, enPhrase] of entries) {
+            if (out.includes(idPhrase)) {
+              out = out.replaceAll(idPhrase, enPhrase);
+              matched = true;
+            }
+          }
+          const words = enPack.wordsIdToEn || {};
+          const wordEntries = Object.entries(words).sort((a, b) => b[0].length - a[0].length);
+          for (const [idW, enW] of wordEntries) {
+            const re = new RegExp(`\\b${idW.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi");
+            if (re.test(out)) {
+              out = out.replace(re, enW);
+              matched = true;
+            }
+          }
+          if (matched) return out;
         }
-        setRecordingState(false, null, statusMsg);
+
+        if (fromCode.startsWith("en") && toCode === "id-ID") {
+          for (const [idPhrase, enPhrase] of Object.entries(enPack.phrases || {})) {
+            if (normalizeText(enPhrase) === norm) return idPhrase;
+          }
+          const dictMatch = DICT_EN_ID.find(([en]) => normalizeText(en) === norm);
+          if (dictMatch) return dictMatch[1];
+        }
+        return null;
       }
 
       async function translateText(text, fromCode, toCode) {
         const clean = text.trim();
         if (!clean) return "";
 
+        const offlineResult = translateOfflineEnglish(clean, fromCode, toCode);
+        if (offlineResult) return offlineResult;
+
         const packs = loadPacks();
-        const lower = clean.toLowerCase();
+        const norm = normalizeText(clean);
+        if (fromCode === "id-ID" && packs[toCode]?.phrases?.[norm]) return packs[toCode].phrases[norm];
 
-        if (fromCode === "id-ID" && packs[toCode]?.phrases?.[lower]) {
-          return packs[toCode].phrases[lower];
+        if (useOnlineFallback.checked && navigator.onLine) {
+          try {
+            const src = fromCode.split("-")[0];
+            const dst = toCode.split("-")[0];
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${src}|${dst}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const translated = data?.responseData?.translatedText;
+            if (translated && !/MYMEMORY WARNING/i.test(translated)) return translated;
+          } catch (_) {}
         }
-        if (toCode === "id-ID" && packs[fromCode]?.phrases) {
-          const found = Object.entries(packs[fromCode].phrases).find(([, v]) => v.toLowerCase() === lower);
-          if (found) return found[0];
-        }
-
-        if (!navigator.onLine) {
-          return `[Offline] ${clean}`;
-        }
-
-        try {
-          const src = fromCode.split("-")[0];
-          const dst = toCode.split("-")[0];
-          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${src}|${dst}`;
-          const res = await fetch(url);
-          const data = await res.json();
-          const translated = data?.responseData?.translatedText;
-          if (!translated || /MYMEMORY WARNING/i.test(translated)) {
-            return clean;
-          }
-          return translated;
-        } catch (_) {
-          return `[Offline] ${clean}`;
-        }
+        return `[Offline] ${clean}`;
       }
 
       async function runTranslationForDir(dir, saveLog = true) {
@@ -615,54 +713,65 @@
           const res = await translateText(raw, foreignLang.value, "id-ID");
           foreignOut.dataset.empty = "0";
           foreignOut.textContent = res || raw;
-          if (saveLog) {
-            pushHistory({ dir: `${foreignLang.value} → ID`, src: raw, dst: foreignOut.textContent });
-          }
+          if (saveLog) pushHistory({ dir: `${foreignLang.value} → ID`, src: raw, dst: foreignOut.textContent });
         } else {
           const raw = idInput.value.trim();
           if (!raw) {
             idOut.dataset.empty = "1";
-            idOut.textContent = "Terjemahan bahasa target akan muncul di sini.";
+            idOut.textContent = "Terjemahan bahasa Inggris akan muncul di sini.";
             return;
           }
           const res = await translateText(raw, "id-ID", foreignLang.value);
           idOut.dataset.empty = "0";
           idOut.textContent = res || raw;
-          if (saveLog) {
-            pushHistory({ dir: `ID → ${foreignLang.value}`, src: raw, dst: idOut.textContent });
-          }
+          if (saveLog) pushHistory({ dir: `ID → ${foreignLang.value}`, src: raw, dst: idOut.textContent });
         }
       }
 
-      function scheduleTranslate(dir, delay = 350) {
+      function scheduleTranslate(dir, delay = 250) {
         clearTimeout(translateTimers[dir]);
-        translateTimers[dir] = setTimeout(() => {
-          runTranslationForDir(dir, true);
-        }, delay);
+        translateTimers[dir] = setTimeout(() => runTranslationForDir(dir, true), delay);
       }
 
-      foreignInput.addEventListener("input", () => scheduleTranslate("foreign", 350));
+      foreignInput.addEventListener("input", () => scheduleTranslate("foreign", 250));
       foreignLang.addEventListener("change", () => {
         runTranslationForDir("foreign", false);
         runTranslationForDir("id", false);
       });
-      idInput.addEventListener("input", () => scheduleTranslate("id", 350));
+      idInput.addEventListener("input", () => scheduleTranslate("id", 250));
+
+      function setRecordingState(recording, dir = null, statusText = null) {
+        isRecording = recording;
+        document.body.classList.toggle("is-recording", recording);
+        document.querySelectorAll('[data-action="speak"]').forEach((b) => { b.disabled = recording; });
+        document.querySelectorAll('[data-action="stop"]').forEach((b) => { b.disabled = !(recording && b.dataset.dir === dir); });
+        voiceStatus.textContent = statusText || (recording ? `Merekam (${dir === "id" ? "Indonesia" : foreignLang.value})...` : "Siap (Mode Offline Utama)");
+      }
+
+      function stopRecording(statusMsg = null) {
+        if (activeRecognition) {
+          try { activeRecognition.onresult = null; } catch (_) {}
+          try { activeRecognition.onerror = null; } catch (_) {}
+          try { activeRecognition.onend = null; } catch (_) {}
+          try { activeRecognition.stop(); } catch (_) {}
+          try { activeRecognition.abort(); } catch (_) {}
+          activeRecognition = null;
+        }
+        setRecordingState(false, null, statusMsg);
+      }
 
       function startRecording(dir) {
         if (isRecording) return;
         stopRecording();
 
-        // Jika Android WebView menyediakan bridge native STT, gunakan itu
         if (window.AndroidBridge && typeof window.AndroidBridge.startSpeech === "function") {
-          manualStop = false;
           setRecordingState(true, dir, "Merekam (Native)...");
-          const langCode = dir === "foreign" ? foreignLang.value : "id-ID";
-          window.AndroidBridge.startSpeech(dir, langCode);
+          window.AndroidBridge.startSpeech(dir, dir === "foreign" ? foreignLang.value : "id-ID");
           return;
         }
 
         if (!SpeechRecognition) {
-          setRecordingState(false, null, "SpeechRecognition tidak didukung di browser/WebView ini. Ketik manual.");
+          setRecordingState(false, null, "SpeechRecognition tidak tersedia; ketik manual.");
           return;
         }
 
@@ -674,71 +783,35 @@
         rec.lang = langCode;
         rec.interimResults = true;
         rec.maxAlternatives = 1;
-        // continuous=false jauh lebih stabil di Android Chrome & WebView
         rec.continuous = false;
 
-        manualStop = false;
-
-        rec.onstart = () => {
-          setRecordingState(true, dir, `Mendengarkan (${langCode})...`);
-        };
-
+        rec.onstart = () => setRecordingState(true, dir, `Mendengarkan (${langCode})...`);
         rec.onresult = (event) => {
-          let interim = "";
-          let finalPart = "";
+          let interim = "", finalPart = "";
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            const res = event.results[i];
-            const txt = res[0]?.transcript || "";
-            if (res.isFinal) {
-              finalPart += txt + " ";
-            } else {
-              interim += txt;
-            }
+            const txt = event.results[i][0]?.transcript || "";
+            if (event.results[i].isFinal) finalPart += txt + " ";
+            else interim += txt;
           }
-          if (finalPart) {
-            finalTranscriptBuffer += finalPart;
-          }
+          if (finalPart) finalTranscriptBuffer += finalPart;
           const combined = (finalTranscriptBuffer + interim).trim();
           if (combined) {
             inputEl.value = combined;
-            scheduleTranslate(dir, 250);
+            scheduleTranslate(dir, 200);
           }
         };
-
-        rec.onerror = (event) => {
-          const err = event?.error || "error";
-          let msg = `Gagal merekam (${err}).`;
-          if (err === "not-allowed" || err === "service-not-allowed") {
-            msg = "Izin mikrofon ditolak. Aktifkan izin Mikrofon di pengaturan.";
-          } else if (err === "no-speech") {
-            msg = "Tidak ada suara terdeteksi. Coba bicara lebih dekat.";
-          } else if (err === "audio-capture") {
-            msg = "Mikrofon tidak terdeteksi.";
-          } else if (err === "network") {
-            msg = "Koneksi STT terputus. Coba ketik manual atau cek internet.";
-          }
-          stopRecording(msg);
-        };
-
+        rec.onerror = (e) => stopRecording(`Rekaman gagal (${e?.error || "error"}).`);
         rec.onend = () => {
-          const hadText = Boolean(inputEl.value.trim());
           activeRecognition = null;
-          setRecordingState(false, null, hadText ? "Rekaman selesai." : "Sesi rekaman berakhir.");
-          if (hadText) {
-            runTranslationForDir(dir, true);
-          }
+          setRecordingState(false, null, inputEl.value.trim() ? "Rekaman selesai." : "Sesi berakhir.");
+          if (inputEl.value.trim()) runTranslationForDir(dir, true);
         };
 
         activeRecognition = rec;
         setRecordingState(true, dir, "Memulai mikrofon...");
-        try {
-          rec.start();
-        } catch (err) {
-          stopRecording("Gagal memulai mikrofon. Coba tekan Bicara lagi.");
-        }
+        try { rec.start(); } catch (_) { stopRecording("Gagal memulai mikrofon."); }
       }
 
-      // Callback opsional untuk Android WebView native STT
       window.onNativeSpeechResult = (dir, text) => {
         const inputEl = dir === "foreign" ? foreignInput : idInput;
         inputEl.value = (text || "").trim();
@@ -746,99 +819,64 @@
         runTranslationForDir(dir, true);
       };
 
-      window.onNativeSpeechError = (msg) => {
-        setRecordingState(false, null, msg || "Gagal merekam.");
-      };
+      window.onNativeSpeechError = (msg) => setRecordingState(false, null, msg || "Gagal merekam.");
 
       function pickVoice(langCode) {
         refreshVoices();
         const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis?.getVoices() || []);
         if (!voices.length) return null;
-        const exact = voices.find((v) => v.lang && v.lang.toLowerCase() === langCode.toLowerCase());
-        if (exact) return exact;
-        const prefix = langCode.split("-")[0].toLowerCase();
-        return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+        return voices.find((v) => v.lang?.toLowerCase() === langCode.toLowerCase())
+          || voices.find((v) => v.lang?.toLowerCase().startsWith(langCode.split("-")[0].toLowerCase()))
+          || null;
       }
 
       function speakDir(dir) {
         const outEl = dir === "foreign" ? foreignOut : idOut;
         if (outEl.dataset.empty === "1") {
-          voiceStatus.textContent = "Belum ada teks terjemahan untuk diucapkan.";
+          voiceStatus.textContent = "Belum ada teks untuk diucapkan.";
           return;
         }
         const rawText = outEl.textContent.replace(/^\[Offline\]\s*/i, "").trim();
-        if (!rawText) {
-          voiceStatus.textContent = "Teks kosong.";
-          return;
-        }
+        if (!rawText) return;
 
         const langCode = dir === "foreign" ? "id-ID" : foreignLang.value;
         const rate = parseFloat(ttsRate.value) || 1;
 
-        // Fallback ke Android TTS native jika tersedia
         if (window.AndroidBridge && typeof window.AndroidBridge.speak === "function") {
           voiceStatus.textContent = `Mengucapkan (${langCode})...`;
           window.AndroidBridge.speak(rawText, langCode, rate);
           return;
         }
 
-        if (!("speechSynthesis" in window)) {
-          voiceStatus.textContent = "TTS tidak didukung di perangkat ini.";
-          return;
-        }
-
+        if (!("speechSynthesis" in window)) return;
         try {
           window.speechSynthesis.cancel();
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         } catch (_) {}
 
         const utter = new SpeechSynthesisUtterance(rawText);
         utter.lang = langCode;
         utter.rate = rate;
-        utter.pitch = 1;
-        utter.volume = 1;
-
-        const chosenVoice = pickVoice(langCode);
-        if (chosenVoice) {
-          utter.voice = chosenVoice;
-        }
-
-        activeUtterance = utter;
-        utter.onstart = () => {
-          voiceStatus.textContent = `Mengucapkan (${langCode})...`;
-        };
-        utter.onend = () => {
-          activeUtterance = null;
-          voiceStatus.textContent = "Siap";
-        };
-        utter.onerror = (e) => {
-          activeUtterance = null;
-          voiceStatus.textContent = `TTS gagal (${e?.error || "cek suara sistem HP"}).`;
-        };
+        const v = pickVoice(langCode);
+        if (v) utter.voice = v;
+        utter.onstart = () => { voiceStatus.textContent = `Mengucapkan (${langCode})...`; };
+        utter.onend = () => { voiceStatus.textContent = "Siap (Mode Offline Utama)"; };
+        utter.onerror = () => { voiceStatus.textContent = "TTS tidak tersedia di perangkat ini."; };
 
         setTimeout(() => {
-          try {
-            window.speechSynthesis.speak(utter);
-          } catch (_) {
-            voiceStatus.textContent = "Gagal memutar suara TTS.";
-          }
+          try { window.speechSynthesis.speak(utter); } catch (_) {}
         }, 60);
       }
 
       document.querySelectorAll("[data-action]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.preventDefault();
-          const action = btn.dataset.action;
-          const dir = btn.dataset.dir;
-          if (action === "speak") startRecording(dir);
-          if (action === "stop") stopRecording("Dihentikan oleh pengguna.");
-          if (action === "listen") speakDir(dir);
+          if (btn.dataset.action === "speak") startRecording(btn.dataset.dir);
+          if (btn.dataset.action === "stop") stopRecording("Dihentikan oleh pengguna.");
+          if (btn.dataset.action === "listen") speakDir(btn.dataset.dir);
         });
       });
 
-      // Floating Bubble: tap buka/tutup, geser untuk pindah posisi, auto-dim 3 detik
       const bubble = document.getElementById("elsBubble");
       const bubbleBtn = document.getElementById("bubbleToggle");
       const bubbleMenu = document.getElementById("bubbleMenu");
@@ -848,9 +886,7 @@
         bubble.classList.remove("is-dimmed");
         clearTimeout(dimTimer);
         dimTimer = setTimeout(() => {
-          if (!bubble.classList.contains("is-open")) {
-            bubble.classList.add("is-dimmed");
-          }
+          if (!bubble.classList.contains("is-open")) bubble.classList.add("is-dimmed");
         }, 3000);
       }
 
@@ -862,12 +898,7 @@
         resetDimTimer();
       }
 
-      let pointerId = null;
-      let startX = 0;
-      let startY = 0;
-      let originX = 0;
-      let originY = 0;
-      let moved = false;
+      let pointerId = null, startX = 0, startY = 0, originX = 0, originY = 0, moved = false;
 
       bubbleBtn.addEventListener("pointerdown", (e) => {
         if (e.button !== undefined && e.button !== 0) return;
@@ -905,24 +936,24 @@
         if (pointerId !== e.pointerId) return;
         try { bubbleBtn.releasePointerCapture?.(pointerId); } catch (_) {}
         pointerId = null;
-        if (!moved) {
-          setMenuOpen(!bubble.classList.contains("is-open"));
-        }
+        if (!moved) setMenuOpen(!bubble.classList.contains("is-open"));
       };
 
       bubbleBtn.addEventListener("pointerup", endPointer);
-      bubbleBtn.addEventListener("pointercancel", () => {
-        pointerId = null;
-        moved = false;
-      });
+      bubbleBtn.addEventListener("pointercancel", () => { pointerId = null; moved = false; });
+
+      function openPanel(targetId) {
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === targetId));
+        bubbleMenu.querySelectorAll("[data-panel]").forEach((b) => b.classList.toggle("active-tab", b.dataset.panel === targetId));
+        setMenuOpen(false);
+      }
 
       bubbleMenu.querySelectorAll("[data-panel]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.dataset.panel;
-          document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === targetId));
-          bubbleMenu.querySelectorAll("[data-panel]").forEach((b) => b.classList.toggle("active-tab", b === btn));
-          setMenuOpen(false);
-        });
+        btn.addEventListener("click", () => openPanel(btn.dataset.panel));
+      });
+
+      document.querySelectorAll(".btn-back").forEach((btn) => {
+        btn.addEventListener("click", () => openPanel("panel-chat"));
       });
 
       document.getElementById("btnResetBubblePos").addEventListener("click", () => {
@@ -933,21 +964,14 @@
         setMenuOpen(false);
       });
 
-      document.getElementById("btnClosePanel1").addEventListener("click", () => {
-        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-chat"));
-      });
-      document.getElementById("btnClosePanel2").addEventListener("click", () => {
-        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-chat"));
-      });
-
       document.addEventListener("pointerdown", (e) => {
-        if (!bubble.contains(e.target) && bubble.classList.contains("is-open")) {
-          setMenuOpen(false);
-        }
+        if (!bubble.contains(e.target) && bubble.classList.contains("is-open")) setMenuOpen(false);
       });
 
       updateNetworkUI();
       renderPacks();
+      renderDict();
+      renderTenses();
       renderHistory();
       setRecordingState(false, null);
       resetDimTimer();
