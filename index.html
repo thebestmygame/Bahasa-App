@@ -1,1062 +1,804 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SuaraJembatan - Penerjemah Suara Dua Arah</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        navy: { 900: '#0b1120', 800: '#111827', 700: '#1e293b', 600: '#334155' }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        html, body {
-            overflow-x: hidden;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Animasi Gelombang Suara (Waveform) */
-        @keyframes wave {
-            0%, 100% { height: 6px; }
-            50% { height: 24px; }
-        }
-        .wave-bar {
-            width: 4px;
-            border-radius: 9999px;
-            animation: wave 0.9s ease-in-out infinite;
-        }
-        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
-        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
-        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
-        .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>SuaraJembatan</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --card-2: #182340;
+      --text: #eef4ff;
+      --muted: #9fb0cf;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent-green: #22c55e;
+      --accent-blue: #38bdf8;
+      --accent-orange: #f97316;
+      --accent-red: #ef4444;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
 
-        /* Efek Bubble Online (Air Tenang Biru/Hijau) */
-        @keyframes waterRipple {
-            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 0 0 10px rgba(59, 130, 246, 0.25); }
-            70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0), 0 0 0 22px rgba(59, 130, 246, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 0 0 0 rgba(59, 130, 246, 0); }
-        }
-        .bubble-online {
-            background: linear-gradient(135deg, #0ea5e9, #10b981);
-            animation: waterRipple 2.4s infinite ease-out;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        /* Efek Bubble Offline (Api Berdenyut Oranye/Merah) */
-        @keyframes firePulse {
-            0%, 100% { box-shadow: 0 0 12px rgba(249, 115, 22, 0.8), 0 0 0 0 rgba(239, 68, 68, 0.6); transform: scale(1); }
-            50% { box-shadow: 0 0 24px rgba(239, 68, 68, 0.95), 0 0 0 12px rgba(249, 115, 22, 0); transform: scale(1.06); }
-        }
-        .bubble-offline {
-            background: linear-gradient(135deg, #f97316, #ef4444);
-            animation: firePulse 1.3s infinite ease-in-out;
-        }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+      touch-action: pan-y;
+    }
 
-        /* Auto-dim Bubble */
-        .bubble-dimmed {
-            opacity: 0.42;
-            transition: opacity 0.5s ease;
-        }
-        .bubble-active {
-            opacity: 1;
-            transition: opacity 0.2s ease;
-        }
+    .app {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 14px 14px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-        /* Animasi Muncul Menu Bubble */
-        .bubble-menu-item {
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
-        }
-        .bubble-menu-hidden {
-            opacity: 0;
-            transform: translateY(16px) scale(0.8);
-            pointer-events: none;
-        }
-        .bubble-menu-visible {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: auto;
-        }
-    </style>
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--accent-blue);
+    }
+
+    .label.mine {
+      color: var(--accent-green);
+    }
+
+    select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    select {
+      width: auto;
+      max-width: 58%;
+      padding: 7px 10px;
+      font-weight: 600;
+    }
+
+    textarea {
+      min-height: 92px;
+      padding: 12px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .out-box {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      min-height: 62px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #dbeafe;
+      word-break: break-word;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-speak { background: linear-gradient(135deg, #16a34a, #22c55e); }
+    .btn-stop  { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .btn-play  { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #051324; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 14px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    body.is-recording .wave {
+      opacity: 1;
+    }
+
+    .wave span {
+      width: 3px;
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent-green);
+      animation: pulse 0.8s infinite ease-in-out;
+    }
+    .wave span:nth-child(2) { animation-delay: 0.15s; background: var(--accent-blue); }
+    .wave span:nth-child(3) { animation-delay: 0.3s; background: var(--accent-orange); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    .pack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .pack-row:last-child { border-bottom: 0; }
+
+    .history-item {
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--card-2);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    /* Floating Bubble Menu */
+    .bubble-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      transition: opacity 0.35s ease;
+    }
+
+    .bubble-wrap.is-dimmed:not(.is-open) {
+      opacity: 0.55;
+    }
+
+    .bubble-menu {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      min-width: 205px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .bubble-menu.open {
+      display: flex;
+    }
+
+    .bubble-menu button {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .bubble-menu button.active-tab {
+      border-color: var(--accent-blue);
+      box-shadow: inset 0 0 0 1px var(--accent-blue);
+    }
+
+    .bubble-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fff;
+      touch-action: none;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      background: conic-gradient(var(--accent-green) 0 120deg, var(--accent-blue) 120deg 240deg, var(--accent-orange) 240deg 360deg);
+    }
+
+    .bubble-btn::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.45), rgba(11, 16, 32, 0.92));
+    }
+
+    body.is-offline .bubble-btn::after {
+      background: radial-gradient(circle at 30% 25%, rgba(249, 115, 22, 0.55), rgba(28, 12, 10, 0.94));
+    }
+
+    .bubble-btn span {
+      position: relative;
+      z-index: 1;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-navy-900 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-300">
-
-    <!-- Notifikasi Toast (Pengganti alert) -->
-    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Konten Utama (100% Layar Tanpa Header & Navbar) -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24">
-
-        <!-- ==================== TAB 1: PERCAKAPAN DUAL-PANEL ==================== -->
-        <section id="tab-percakapan" class="tab-section space-y-4">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-                <!-- PANEL 1: LAWAN BICARA (Asing -> Indonesia) -->
-                <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-navy-700 shadow-lg overflow-hidden flex flex-col">
-                    <div class="bg-blue-600/10 dark:bg-blue-500/15 border-b border-blue-500/20 px-4 py-3 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-user-tie"></i>
-                            </span>
-                            <div>
-                                <h2 class="text-sm sm:text-base font-bold text-blue-700 dark:text-blue-400">Lawan Bicara</h2>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400"><span id="other-lang-label">Inggris</span> → Indonesia</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <select id="panel-target-lang" onchange="syncTargetLanguage(this.value)" class="bg-white dark:bg-navy-700 border border-slate-300 dark:border-navy-600 rounded-lg px-2 py-1 text-[11px] font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option value="en">🇺🇸 EN</option>
-                                <option value="ja">🇯🇵 JA</option>
-                                <option value="zh">🇨🇳 ZH</option>
-                                <option value="ko">🇰🇷 KO</option>
-                                <option value="ar">🇸🇦 AR</option>
-                            </select>
-                            <span id="status-other" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-navy-700 text-slate-600 dark:text-slate-300">Siap</span>
-                        </div>
-                    </div>
-
-                    <div class="p-4 flex-1 flex flex-col gap-3">
-                        <!-- Area Waveform saat merekam -->
-                        <div id="wave-other" class="hidden items-center justify-center gap-1.5 py-2 bg-blue-500/10 rounded-xl">
-                            <div class="wave-bar bg-blue-500"></div>
-                            <div class="wave-bar bg-blue-500"></div>
-                            <div class="wave-bar bg-blue-500"></div>
-                            <div class="wave-bar bg-blue-500"></div>
-                            <div class="wave-bar bg-blue-500"></div>
-                            <span class="ml-2 text-xs font-bold text-blue-600 dark:text-blue-400">Sedang merekam...</span>
-                        </div>
-
-                        <!-- Input / Teks Asli Asing -->
-                        <div>
-                            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1 block">Ucapan Asli (<span id="other-lang-input-label">Inggris</span>) — bisa diketik manual</label>
-                            <textarea id="input-other" rows="3" placeholder="Tekan 'Bicara' atau ketik kalimat bahasa asing di sini..." class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-navy-600 p-3 text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
-                        </div>
-
-                        <!-- Hasil Terjemahan Indonesia -->
-                        <div class="rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 p-3 min-h-[88px]">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-xs font-bold text-blue-700 dark:text-blue-400">Terjemahan Indonesia</span>
-                                <span id="source-mode-other" class="text-[10px] font-medium text-slate-500"></span>
-                            </div>
-                            <p id="output-other" class="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">Hasil terjemahan akan muncul di sini.</p>
-                        </div>
-
-                        <!-- Urutan Tombol Suara: Bicara -> Berhenti -> Dengarkan -->
-                        <div class="grid grid-cols-3 gap-2 mt-auto pt-1">
-                            <button id="btn-record-other" onclick="startRecording('other')" class="py-3 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-md transition">
-                                <i class="fa-solid fa-microphone text-lg"></i>
-                                <span>Bicara</span>
-                            </button>
-                            <button id="btn-stop-other" onclick="stopRecording('other')" disabled class="py-3 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 dark:disabled:bg-navy-700 disabled:text-slate-500 active:scale-95 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-md transition">
-                                <i class="fa-solid fa-stop text-lg"></i>
-                                <span>Berhenti</span>
-                            </button>
-                            <button id="btn-speak-other" onclick="speakResult('other')" class="py-3 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-md transition">
-                                <i class="fa-solid fa-volume-high text-lg"></i>
-                                <span>Dengarkan</span>
-                            </button>
-                        </div>
-                        <button onclick="translatePanel('other')" class="w-full py-2 rounded-xl bg-slate-200 dark:bg-navy-700 hover:bg-slate-300 dark:hover:bg-navy-600 text-xs font-bold transition">
-                            <i class="fa-solid fa-arrow-right-arrow-left mr-1"></i> Terjemahkan Teks Manual
-                        </button>
-                    </div>
-                </div>
-
-                <!-- PANEL 2: SAYA (Indonesia -> Asing) -->
-                <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-navy-700 shadow-lg overflow-hidden flex flex-col">
-                    <div class="bg-emerald-600/10 dark:bg-emerald-500/15 border-b border-emerald-500/20 px-4 py-3 flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm">
-                                <i class="fa-solid fa-user"></i>
-                            </span>
-                            <div>
-                                <h2 class="text-sm sm:text-base font-bold text-emerald-700 dark:text-emerald-400">Saya</h2>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Indonesia → <span id="me-lang-label">Inggris</span></p>
-                            </div>
-                        </div>
-                        <span id="status-me" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-navy-700 text-slate-600 dark:text-slate-300">Siap</span>
-                    </div>
-
-                    <div class="p-4 flex-1 flex flex-col gap-3">
-                        <!-- Area Waveform saat merekam -->
-                        <div id="wave-me" class="hidden items-center justify-center gap-1.5 py-2 bg-emerald-500/10 rounded-xl">
-                            <div class="wave-bar bg-emerald-500"></div>
-                            <div class="wave-bar bg-emerald-500"></div>
-                            <div class="wave-bar bg-emerald-500"></div>
-                            <div class="wave-bar bg-emerald-500"></div>
-                            <div class="wave-bar bg-emerald-500"></div>
-                            <span class="ml-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">Sedang merekam...</span>
-                        </div>
-
-                        <!-- Input / Teks Asli Indonesia -->
-                        <div>
-                            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1 block">Ucapan Anda (Bahasa Indonesia) — bisa diketik manual</label>
-                            <textarea id="input-me" rows="3" placeholder="Tekan 'Bicara' atau ketik kalimat Bahasa Indonesia di sini..." class="w-full rounded-xl bg-slate-50 dark:bg-navy-900 border border-slate-300 dark:border-navy-600 p-3 text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
-                        </div>
-
-                        <!-- Hasil Terjemahan Bahasa Asing -->
-                        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 p-3 min-h-[88px]">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">Terjemahan ke <span id="me-lang-out-label">Inggris</span></span>
-                                <span id="source-mode-me" class="text-[10px] font-medium text-slate-500"></span>
-                            </div>
-                            <p id="output-me" class="text-base sm:text-lg font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">Hasil terjemahan akan muncul di sini.</p>
-                        </div>
-
-                        <!-- Urutan Tombol Suara: Bicara -> Berhenti -> Ucapkan -->
-                        <div class="grid grid-cols-3 gap-2 mt-auto pt-1">
-                            <button id="btn-record-me" onclick="startRecording('me')" class="py-3 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-md transition">
-                                <i class="fa-solid fa-microphone text-lg"></i>
-                                <span>Bicara</span>
-                            </button>
-                            <button id="btn-stop-me" onclick="stopRecording('me')" disabled class="py-3 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 dark:disabled:bg-navy-700 disabled:text-slate-500 active:scale-95 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-md transition">
-                                <i class="fa-solid fa-stop text-lg"></i>
-                                <span>Berhenti</span>
-                            </button>
-                            <button id="btn-speak-me" onclick="speakResult('me')" class="py-3 px-2 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-1 shadow-md transition">
-                                <i class="fa-solid fa-bullhorn text-lg"></i>
-                                <span>Ucapkan</span>
-                            </button>
-                        </div>
-                        <button onclick="translatePanel('me')" class="w-full py-2 rounded-xl bg-slate-200 dark:bg-navy-700 hover:bg-slate-300 dark:hover:bg-navy-600 text-xs font-bold transition">
-                            <i class="fa-solid fa-arrow-right-arrow-left mr-1"></i> Terjemahkan Teks Manual
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 2: MANAJER BAHASA OFFLINE ==================== -->
-        <section id="tab-bahasa" class="tab-section hidden space-y-4">
-            <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-navy-700 p-4 sm:p-5 shadow-lg">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h2 class="text-lg font-extrabold flex items-center gap-2">
-                            <i class="fa-solid fa-hard-drive text-blue-500"></i> Manajer Bahasa Offline
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Unduh paket bahasa ke memori internal browser agar tetap bisa menerjemahkan saat tanpa internet.</p>
-                    </div>
-                    <div class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-navy-700 text-slate-700 dark:text-slate-200 self-start">
-                        Penyimpanan: <span id="total-storage-used">0 KB</span>
-                    </div>
-                </div>
-                <div id="language-packs-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 3: RIWAYAT PERCAKAPAN ==================== -->
-        <section id="tab-riwayat" class="tab-section hidden space-y-4">
-            <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-navy-700 p-4 sm:p-5 shadow-lg">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h2 class="text-lg font-extrabold flex items-center gap-2">
-                            <i class="fa-solid fa-clock-rotate-left text-emerald-500"></i> Riwayat Percakapan
-                        </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Semua terjemahan tersimpan otomatis di perangkat Anda.</p>
-                    </div>
-                    <button onclick="clearHistory()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition">
-                        <i class="fa-solid fa-trash mr-1"></i> Hapus Semua
-                    </button>
-                </div>
-                <div id="history-list" class="space-y-3"></div>
-            </div>
-        </section>
-
-        <!-- ==================== TAB 4: PENGATURAN & CADANGAN ==================== -->
-        <section id="tab-pengaturan" class="tab-section hidden space-y-4">
-            <div class="bg-white dark:bg-navy-800 rounded-2xl border border-slate-200 dark:border-navy-700 p-4 sm:p-5 shadow-lg space-y-5">
-                <h2 class="text-lg font-extrabold flex items-center gap-2">
-                    <i class="fa-solid fa-sliders text-orange-500"></i> Pengaturan Aplikasi
-                </h2>
-
-                <!-- Kecepatan Bicara -->
-                <div class="space-y-2">
-                    <div class="flex justify-between text-sm font-bold">
-                        <span>Kecepatan Bicara Suara</span>
-                        <span id="speech-rate-val" class="text-blue-500">1.0x</span>
-                    </div>
-                    <input type="range" id="speech-rate" min="0.5" max="1.6" step="0.1" value="1.0" oninput="updateSpeechRate(this.value)" class="w-full accent-blue-600">
-                    <p class="text-xs text-slate-500">Atur lebih lambat (0.7x - 0.8x) agar lebih mudah memahami pengucapan bahasa asing.</p>
-                </div>
-
-                <!-- Mode Tema -->
-                <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-navy-700">
-                    <div>
-                        <p class="text-sm font-bold">Tampilan Gelap (Dark Mode)</p>
-                        <p class="text-xs text-slate-500">Nyaman di mata saat digunakan malam hari.</p>
-                    </div>
-                    <button id="theme-toggle-btn" onclick="toggleTheme()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-navy-700 text-xs sm:text-sm font-bold transition">
-                        <i class="fa-solid fa-moon mr-1"></i> Gelap
-                    </button>
-                </div>
-
-                <!-- Simulasi Mode Offline -->
-                <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-navy-700">
-                    <div>
-                        <p class="text-sm font-bold">Paksa Mode Offline (Simulasi)</p>
-                        <p class="text-xs text-slate-500">Uji terjemahan menggunakan kamus lokal yang sudah diunduh.</p>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" id="simulate-offline-toggle" onchange="toggleSimulateOffline(this.checked)" class="sr-only peer">
-                        <div class="w-11 h-6 bg-slate-300 dark:bg-navy-600 rounded-full peer peer-checked:bg-orange-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
-                    </label>
-                </div>
-
-                <!-- Export / Import JSON -->
-                <div class="pt-3 border-t border-slate-200 dark:border-navy-700 space-y-3">
-                    <div>
-                        <p class="text-sm font-bold">Cadangkan & Pulihkan Data (JSON)</p>
-                        <p class="text-xs text-slate-500">Simpan paket bahasa offline dan riwayat percakapan ke file lokal di PC/HP Anda.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="exportDataJSON()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow transition">
-                            <i class="fa-solid fa-file-export mr-1"></i> Simpan Cadangan (Export)
-                        </button>
-                        <label class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow cursor-pointer transition">
-                            <i class="fa-solid fa-file-import mr-1"></i> Muat Cadangan (Import)
-                            <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- ==================== FLOATING BUBBLE MENU INTERAKTIF ==================== -->
-    <div id="bubble-wrapper" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2.5 select-none touch-none">
-        <!-- Menu Card Mengembang (Semua Navigasi & Kontrol Cepat) -->
-        <div id="bubble-menu" class="flex flex-col items-end gap-2 bubble-menu-hidden">
-            <!-- Status Koneksi & Bahasa Target Cepat -->
-            <div class="bubble-menu-item flex flex-col gap-2 p-3 rounded-2xl bg-white/95 dark:bg-navy-800/95 backdrop-blur-md border border-slate-200 dark:border-navy-600 shadow-2xl min-w-[210px]">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">SuaraJembatan</span>
-                    <span id="network-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                        <span id="network-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span id="network-text">Online</span>
-                    </span>
-                </div>
-                <select id="global-target-lang" onchange="syncTargetLanguage(this.value)" class="w-full bg-slate-100 dark:bg-navy-700 border border-slate-300 dark:border-navy-600 rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="en">🇺🇸 Inggris</option>
-                    <option value="ja">🇯🇵 Jepang</option>
-                    <option value="zh">🇨🇳 Mandarin</option>
-                    <option value="ko">🇰🇷 Korea</option>
-                    <option value="ar">🇸🇦 Arab</option>
-                </select>
-            </div>
-            <button onclick="bubbleNavigate('percakapan')" class="bubble-menu-item flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-navy-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-navy-600 shadow-lg text-xs font-bold hover:scale-105">
-                <span>Percakapan</span>
-                <span class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center"><i class="fa-solid fa-comments"></i></span>
-            </button>
-            <button onclick="bubbleNavigate('bahasa')" class="bubble-menu-item flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-navy-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-navy-600 shadow-lg text-xs font-bold hover:scale-105">
-                <span>Unduh Bahasa</span>
-                <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center"><i class="fa-solid fa-cloud-arrow-down"></i></span>
-            </button>
-            <button onclick="bubbleNavigate('riwayat')" class="bubble-menu-item flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-navy-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-navy-600 shadow-lg text-xs font-bold hover:scale-105">
-                <span>Riwayat</span>
-                <span class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></span>
-            </button>
-            <button onclick="bubbleNavigate('pengaturan')" class="bubble-menu-item flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-navy-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-navy-600 shadow-lg text-xs font-bold hover:scale-105">
-                <span>Pengaturan</span>
-                <span class="w-7 h-7 rounded-full bg-orange-500 text-white flex items-center justify-center"><i class="fa-solid fa-sliders"></i></span>
-            </button>
+<body>
+  <main class="app">
+    <!-- Panel 1: Percakapan Dua Arah -->
+    <section id="panel-chat" class="panel active">
+      <div class="card">
+        <div class="card-head">
+          <span class="label">Lawan Bicara → Indonesia</span>
+          <select id="foreignLang">
+            <option value="en-US">Inggris (EN)</option>
+            <option value="ja-JP">Jepang (JA)</option>
+            <option value="zh-CN">Mandarin (ZH)</option>
+            <option value="ko-KR">Korea (KO)</option>
+            <option value="ar-SA">Arab (AR)</option>
+          </select>
         </div>
+        <textarea id="foreignInput" placeholder="Tekan Bicara untuk merekam ucapan lawan bicara atau ketik di sini..."></textarea>
+        <div class="controls">
+          <button type="button" class="btn-speak" data-dir="foreign" data-action="speak">Bicara</button>
+          <button type="button" class="btn-stop" data-dir="foreign" data-action="stop" disabled>Berhenti</button>
+          <button type="button" class="btn-play" data-dir="foreign" data-action="listen">Dengarkan</button>
+        </div>
+        <div id="foreignOut" class="out-box">Terjemahan Indonesia akan muncul di sini.</div>
+      </div>
 
-        <!-- Tombol Bubble Utama (Draggable + Efek Air/Api + Auto-dim) -->
-        <button id="floating-bubble" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full text-white flex items-center justify-center text-xl sm:text-2xl shadow-2xl bubble-online bubble-active cursor-grab active:cursor-grabbing" title="Menu Cepat (Geser atau Ketuk)">
-            <i id="bubble-icon" class="fa-solid fa-bars"></i>
-        </button>
-    </div>
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-head">
+          <span class="label mine">Saya (Indonesia) → Bahasa Mereka</span>
+          <span id="netBadge" style="font-size:12px;color:var(--accent-blue);">Online</span>
+        </div>
+        <textarea id="idInput" placeholder="Tekan Bicara untuk merekam bahasa Indonesia Anda atau ketik di sini..."></textarea>
+        <div class="controls">
+          <button type="button" class="btn-speak" data-dir="id" data-action="speak">Bicara</button>
+          <button type="button" class="btn-stop" data-dir="id" data-action="stop" disabled>Berhenti</button>
+          <button type="button" class="btn-play" data-dir="id" data-action="listen">Ucapkan</button>
+        </div>
+        <div id="idOut" class="out-box">Terjemahan bahasa target akan muncul di sini.</div>
+        <div class="status-line">
+          <span id="voiceStatus">Siap</span>
+          <div class="wave" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </section>
 
-    <script>
-        // ==================== DATA BAHASA & KAMUS OFFLINE ====================
-        const LANG_META = {
-            en: { name: 'Inggris', flag: '🇺🇸', speechCode: 'en-US', sizeKB: 42 },
-            ja: { name: 'Jepang', flag: '🇯🇵', speechCode: 'ja-JP', sizeKB: 48 },
-            zh: { name: 'Mandarin', flag: '🇨🇳', speechCode: 'zh-CN', sizeKB: 46 },
-            ko: { name: 'Korea', flag: '🇰🇷', speechCode: 'ko-KR', sizeKB: 44 },
-            ar: { name: 'Arab', flag: '🇸🇦', speechCode: 'ar-SA', sizeKB: 45 }
-        };
+    <!-- Panel 2: Paket Bahasa Offline -->
+    <section id="panel-offline" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="label">Paket Bahasa Offline</span>
+          <button type="button" class="btn-ghost" id="btnClosePanel1" style="padding:6px 10px;">Kembali</button>
+        </div>
+        <div id="packList"></div>
+      </div>
+    </section>
 
-        // Kamus frasa harian, bisnis, teknis, & darurat untuk mode offline
-        const BUILTIN_DICTIONARIES = {
-            en: {
-                "hello": "halo",
-                "good morning": "selamat pagi",
-                "good afternoon": "selamat siang",
-                "good evening": "selamat malam",
-                "thank you": "terima kasih",
-                "thank you very much": "terima kasih banyak",
-                "how are you": "apa kabar",
-                "i am fine": "saya baik-baik saja",
-                "excuse me": "permisi",
-                "sorry": "maaf",
-                "yes": "ya",
-                "no": "tidak",
-                "please": "tolong",
-                "i need help": "saya butuh bantuan",
-                "where is the toilet": "di mana toiletnya",
-                "how much is this": "berapa harganya ini",
-                "i do not understand": "saya tidak mengerti",
-                "please speak slowly": "tolong bicara lebih pelan",
-                "nice to meet you": "senang bertemu dengan anda",
-                "see you tomorrow": "sampai jumpa besok",
-                "what is your name": "siapa nama anda",
-                "my name is": "nama saya adalah",
-                "can you help me": "bisakah anda membantu saya",
-                "call the police": "panggil polisi",
-                "i need a doctor": "saya butuh dokter",
-                "let us start the meeting": "mari kita mulai rapatnya",
-                "please send the email": "tolong kirim emailnya",
-                "the internet is down": "internet sedang mati"
-            },
-            ja: {
-                "こんにちは": "halo",
-                "おはよう": "selamat pagi",
-                "おはようございます": "selamat pagi",
-                "こんばんは": "selamat malam",
-                "ありがとう": "terima kasih",
-                "ありがとうございます": "terima kasih banyak",
-                "すみません": "permisi / maaf",
-                "はい": "ya",
-                "いいえ": "tidak",
-                "たすけて": "tolong saya",
-                "わかりません": "saya tidak mengerti",
-                "もう一度お願いします": "tolong ulangi sekali lagi",
-                "トイレはどこですか": "di mana toiletnya",
-                "いくらですか": "berapa harganya ini",
-                "はじめまして": "senang bertemu dengan anda",
-                "ゆっくり話してください": "tolong bicara lebih pelan"
-            },
-            zh: {
-                "你好": "halo",
-                "早上好": "selamat pagi",
-                "晚上好": "selamat malam",
-                "谢谢": "terima kasih",
-                "不客气": "sama-sama",
-                "对不起": "maaf",
-                "请问": "permisi",
-                "是": "ya",
-                "不是": "tidak",
-                "我需要帮助": "saya butuh bantuan",
-                "我不明白": "saya tidak mengerti",
-                "请说慢一点": "tolong bicara lebih pelan",
-                "这个多少钱": "berapa harganya ini",
-                "厕所在哪里": "di mana toiletnya",
-                "很高兴认识你": "senang bertemu dengan anda"
-            },
-            ko: {
-                "안녕하세요": "halo",
-                "감사합니다": "terima kasih",
-                "죄송합니다": "maaf",
-                "네": "ya",
-                "아니요": "tidak",
-                "도와주세요": "tolong saya",
-                "이해하지 못했습니다": "saya tidak mengerti",
-                "천천히 말해 주세요": "tolong bicara lebih pelan",
-                "얼마예요": "berapa harganya ini"
-            },
-            ar: {
-                "مرحبا": "halo",
-                "صباح الخير": "selamat pagi",
-                "شكرا": "terima kasih",
-                "آسف": "maaf",
-                "نعم": "ya",
-                "لا": "tidak",
-                "أحتاج مساعدة": "saya butuh bantuan",
-                "لا أفهم": "saya tidak mengerti",
-                "كم سعر هذا": "berapa harganya ini"
-            }
-        };
+    <!-- Panel 3: Riwayat -->
+    <section id="panel-history" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="label">Riwayat Percakapan</span>
+          <button type="button" class="btn-ghost" id="btnClearHistory" style="padding:6px 10px;">Hapus</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
 
-        // ==================== STATE APLIKASI ====================
-        let targetLang = localStorage.getItem('sj_target_lang') || 'en';
-        let speechRate = parseFloat(localStorage.getItem('sj_speech_rate') || '1.0');
-        let simulateOffline = localStorage.getItem('sj_sim_offline') === 'true';
-        let downloadedPacks = JSON.parse(localStorage.getItem('sj_packs') || '{}');
-        let chatHistory = JSON.parse(localStorage.getItem('sj_history') || '[]');
-        let activeRecognition = null;
-        let currentRecordingPanel = null;
-        let bubbleMenuOpen = false;
-        let bubbleDimTimer = null;
+    <!-- Panel 4: Pengaturan -->
+    <section id="panel-settings" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <span class="label">Pengaturan Suara</span>
+          <button type="button" class="btn-ghost" id="btnClosePanel2" style="padding:6px 10px;">Kembali</button>
+        </div>
+        <div class="pack-row">
+          <span>Kecepatan Bicara (TTS)</span>
+          <select id="ttsRate">
+            <option value="0.85">Pelan (0.85x)</option>
+            <option value="1" selected>Normal (1.0x)</option>
+            <option value="1.15">Cepat (1.15x)</option>
+          </select>
+        </div>
+        <div class="pack-row">
+          <span>Simpan Otomatis ke Riwayat</span>
+          <input type="checkbox" id="autoSaveHistory" checked />
+        </div>
+      </div>
+    </section>
+  </main>
 
-        // ==================== INISIALISASI ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            // Set tema
-            const savedTheme = localStorage.getItem('sj_theme') || 'dark';
-            applyTheme(savedTheme);
+  <!-- Floating Bubble Menu -->
+  <div id="elsBubble" class="bubble-wrap" aria-label="Menu Navigasi">
+    <nav id="bubbleMenu" class="bubble-menu" hidden>
+      <button type="button" data-panel="panel-chat" class="active-tab">Percakapan</button>
+      <button type="button" data-panel="panel-offline">Unduh Bahasa Offline</button>
+      <button type="button" data-panel="panel-history">Riwayat</button>
+      <button type="button" data-panel="panel-settings">Pengaturan</button>
+      <button type="button" id="btnResetBubblePos">Reset Posisi Bubble</button>
+    </nav>
+    <button type="button" id="bubbleToggle" class="bubble-btn" aria-expanded="false">
+      <span>ELS</span>
+    </button>
+  </div>
 
-            // Sinkronisasi dropdown & pengaturan
-            document.getElementById('global-target-lang').value = targetLang;
-            document.getElementById('speech-rate').value = speechRate;
-            document.getElementById('speech-rate-val').textContent = speechRate.toFixed(1) + 'x';
-            document.getElementById('simulate-offline-toggle').checked = simulateOffline;
+  <script>
+    (() => {
+      const STORAGE_PACKS = "sj_offline_packs_v1";
+      const STORAGE_HISTORY = "sj_history_v1";
 
-            syncTargetLanguage(targetLang);
-            renderLanguagePacks();
-            renderHistory();
-            updateNetworkStatus();
-            initFloatingBubble();
+      const DEFAULT_PACKS = {
+        "en-US": { name: "Inggris (EN)", phrases: { "halo": "hello", "terima kasih": "thank you", "permisi": "excuse me", "berapa harganya": "how much is this" } },
+        "ja-JP": { name: "Jepang (JA)", phrases: { "halo": "こんにちは", "terima kasih": "ありがとうございます", "permisi": "すみません", "berapa harganya": "いくらですか" } },
+        "zh-CN": { name: "Mandarin (ZH)", phrases: { "halo": "你好", "terima kasih": "谢谢", "permisi": "不好意思", "berapa harganya": "多少钱" } },
+        "ko-KR": { name: "Korea (KO)", phrases: { "halo": "안녕하세요", "terima kasih": "감사합니다", "permisi": "실례합니다", "berapa harganya": "얼마예요" } },
+        "ar-SA": { name: "Arab (AR)", phrases: { "halo": "مرحبا", "terima kasih": "شكرا", "permisi": "عذرا", "berapa harganya": "بكم هذا" } }
+      };
 
-            window.addEventListener('online', updateNetworkStatus);
-            window.addEventListener('offline', updateNetworkStatus);
+      const foreignLang = document.getElementById("foreignLang");
+      const foreignInput = document.getElementById("foreignInput");
+      const foreignOut = document.getElementById("foreignOut");
+      const idInput = document.getElementById("idInput");
+      const idOut = document.getElementById("idOut");
+      const voiceStatus = document.getElementById("voiceStatus");
+      const netBadge = document.getElementById("netBadge");
+      const ttsRate = document.getElementById("ttsRate");
+      const autoSaveHistory = document.getElementById("autoSaveHistory");
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      let activeRecognition = null;
+      let activeStream = null;
+      let activeDir = null;
+      let isRecording = false;
+
+      function loadPacks() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_PACKS)) || {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function savePacks(packs) {
+        localStorage.setItem(STORAGE_PACKS, JSON.stringify(packs));
+      }
+
+      function loadHistory() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_HISTORY)) || [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function pushHistory(entry) {
+        if (!autoSaveHistory.checked) return;
+        const list = loadHistory();
+        list.unshift({ ...entry, time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) });
+        localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list.slice(0, 40)));
+        renderHistory();
+      }
+
+      function renderPacks() {
+        const saved = loadPacks();
+        const container = document.getElementById("packList");
+        container.innerHTML = "";
+        Object.entries(DEFAULT_PACKS).forEach(([code, info]) => {
+          const installed = Boolean(saved[code]);
+          const row = document.createElement("div");
+          row.className = "pack-row";
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:700;">${info.name}</div>
+              <div style="font-size:12px;color:var(--muted);">${installed ? "Tersimpan di memori lokal" : "Belum diunduh"}</div>
+            </div>
+            <button type="button" class="${installed ? "btn-ghost" : "btn-speak"}" data-pack="${code}">
+              ${installed ? "Hapus" : "Unduh"}
+            </button>
+          `;
+          container.appendChild(row);
         });
+      }
 
-        // ==================== UTILITAS NOTIFIKASI ====================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                info: 'bg-slate-900 dark:bg-navy-700 text-white border-blue-500',
-                success: 'bg-emerald-600 text-white border-emerald-400',
-                warning: 'bg-orange-500 text-white border-orange-300',
-                error: 'bg-rose-600 text-white border-rose-400'
-            };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-            el.innerHTML = `<span>${message}</span>`;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                el.style.transform = 'translateY(-10px)';
-                setTimeout(() => el.remove(), 300);
-            }, 3200);
+      function renderHistory() {
+        const list = loadHistory();
+        const container = document.getElementById("historyList");
+        if (!list.length) {
+          container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Belum ada riwayat.</div>';
+          return;
+        }
+        container.innerHTML = list.map((item) => `
+          <div class="history-item">
+            <div style="color:var(--muted);font-size:11px;">${item.time} • ${item.dir}</div>
+            <div><b>Asli:</b> ${item.src}</div>
+            <div><b>Hasil:</b> ${item.dst}</div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("packList").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pack]");
+        if (!btn) return;
+        const code = btn.dataset.pack;
+        const saved = loadPacks();
+        if (saved[code]) {
+          delete saved[code];
+        } else {
+          saved[code] = DEFAULT_PACKS[code];
+        }
+        savePacks(saved);
+        renderPacks();
+      });
+
+      document.getElementById("btnClearHistory").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_HISTORY);
+        renderHistory();
+      });
+
+      function updateNetworkUI() {
+        const online = navigator.onLine;
+        document.body.classList.toggle("is-offline", !online);
+        netBadge.textContent = online ? "Online" : "Offline";
+        netBadge.style.color = online ? "var(--accent-blue)" : "var(--accent-orange)";
+      }
+      window.addEventListener("online", updateNetworkUI);
+      window.addEventListener("offline", updateNetworkUI);
+
+      function setRecordingState(recording, dir = null) {
+        isRecording = recording;
+        activeDir = recording ? dir : null;
+        document.body.classList.toggle("is-recording", recording);
+
+        document.querySelectorAll('[data-action="speak"]').forEach((b) => {
+          b.disabled = recording;
+        });
+        document.querySelectorAll('[data-action="stop"]').forEach((b) => {
+          b.disabled = !(recording && b.dataset.dir === dir);
+        });
+        voiceStatus.textContent = recording
+          ? `Merekam (${dir === "id" ? "Indonesia" : foreignLang.value})...`
+          : "Siap";
+      }
+
+      function releaseStream() {
+        if (activeStream) {
+          activeStream.getTracks().forEach((t) => {
+            try { t.stop(); } catch (_) {}
+          });
+          activeStream = null;
+        }
+      }
+
+      function stopRecording() {
+        if (activeRecognition) {
+          try { activeRecognition.onresult = null; } catch (_) {}
+          try { activeRecognition.onerror = null; } catch (_) {}
+          try { activeRecognition.onend = null; } catch (_) {}
+          try { activeRecognition.stop(); } catch (_) {}
+          try { activeRecognition.abort(); } catch (_) {}
+          activeRecognition = null;
+        }
+        releaseStream();
+        setRecordingState(false, null);
+      }
+
+      async function translateText(text, fromCode, toCode) {
+        const clean = text.trim();
+        if (!clean) return "";
+
+        const packs = loadPacks();
+        const lower = clean.toLowerCase();
+
+        // Cek kamus offline terlebih dahulu
+        if (fromCode === "id-ID" && packs[toCode]?.phrases?.[lower]) {
+          return packs[toCode].phrases[lower];
+        }
+        if (toCode === "id-ID" && packs[fromCode]?.phrases) {
+          const found = Object.entries(packs[fromCode].phrases).find(([, v]) => v.toLowerCase() === lower);
+          if (found) return found[0];
         }
 
-        // ==================== STATUS JARINGAN ====================
-        function isCurrentlyOnline() {
-            return navigator.onLine && !simulateOffline;
+        if (!navigator.onLine) {
+          return `[Offline] ${clean}`;
         }
 
-        function updateNetworkStatus() {
-            const online = isCurrentlyOnline();
-            const badge = document.getElementById('network-badge');
-            const dot = document.getElementById('network-dot');
-            const text = document.getElementById('network-text');
-            const bubble = document.getElementById('floating-bubble');
+        try {
+          const src = fromCode.split("-")[0];
+          const dst = toCode.split("-")[0];
+          const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${src}|${dst}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          return data?.responseData?.translatedText || clean;
+        } catch (_) {
+          return `[Offline] ${clean}`;
+        }
+      }
 
-            if (online) {
-                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
-                text.textContent = 'Online';
-                bubble.classList.remove('bubble-offline');
-                bubble.classList.add('bubble-online');
-            } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30';
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-orange-500 animate-ping';
-                text.textContent = simulateOffline ? 'Offline (Simulasi)' : 'Mode Offline';
-                bubble.classList.remove('bubble-online');
-                bubble.classList.add('bubble-offline');
-            }
+      async function runTranslationForDir(dir) {
+        if (dir === "foreign") {
+          const res = await translateText(foreignInput.value, foreignLang.value, "id-ID");
+          foreignOut.textContent = res || "Terjemahan Indonesia akan muncul di sini.";
+          if (foreignInput.value.trim()) {
+            pushHistory({ dir: `${foreignLang.value} → ID`, src: foreignInput.value.trim(), dst: res });
+          }
+        } else {
+          const res = await translateText(idInput.value, "id-ID", foreignLang.value);
+          idOut.textContent = res || "Terjemahan bahasa target akan muncul di sini.";
+          if (idInput.value.trim()) {
+            pushHistory({ dir: `ID → ${foreignLang.value}`, src: idInput.value.trim(), dst: res });
+          }
+        }
+      }
+
+      foreignInput.addEventListener("input", () => runTranslationForDir("foreign"));
+      foreignLang.addEventListener("change", () => {
+        runTranslationForDir("foreign");
+        runTranslationForDir("id");
+      });
+      idInput.addEventListener("input", () => runTranslationForDir("id"));
+
+      async function startRecording(dir) {
+        if (isRecording) return;
+        stopRecording();
+
+        if (navigator.mediaDevices?.getUserMedia) {
+          try {
+            activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          } catch (_) {
+            setRecordingState(false, null);
+            voiceStatus.textContent = "Izin mikrofon ditolak.";
+            return;
+          }
         }
 
-        function toggleSimulateOffline(checked) {
-            simulateOffline = checked;
-            localStorage.setItem('sj_sim_offline', checked);
-            updateNetworkStatus();
-            showToast(checked ? 'Mode Offline aktif. Terjemahan memakai kamus lokal.' : 'Kembali ke mode Online.', checked ? 'warning' : 'success');
+        const inputEl = dir === "foreign" ? foreignInput : idInput;
+        const langCode = dir === "foreign" ? foreignLang.value : "id-ID";
+
+        if (!SpeechRecognition) {
+          setRecordingState(true, dir);
+          voiceStatus.textContent = "SpeechRecognition tidak tersedia di WebView ini; ketik atau gunakan Ucapkan.";
+          return;
         }
 
-        // ==================== NAVIGASI TAB ====================
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        const rec = new SpeechRecognition();
+        rec.lang = langCode;
+        rec.interimResults = true;
+        rec.continuous = true;
 
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                if (btn.dataset.tabBtn === tabName) {
-                    btn.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-blue-600 text-white shadow-md transition';
-                } else {
-                    btn.className = 'tab-btn flex-1 min-w-[90px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white dark:bg-navy-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-navy-700 transition';
-                }
-            });
+        rec.onresult = (event) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          inputEl.value = transcript.trim();
+          runTranslationForDir(dir);
+        };
+
+        rec.onerror = () => {
+          stopRecording();
+        };
+
+        rec.onend = () => {
+          releaseStream();
+          setRecordingState(false, null);
+        };
+
+        activeRecognition = rec;
+        setRecordingState(true, dir);
+        try {
+          rec.start();
+        } catch (_) {
+          stopRecording();
         }
+      }
 
-        function syncTargetLanguage(lang) {
-            targetLang = lang;
-            localStorage.setItem('sj_target_lang', lang);
-            const name = LANG_META[lang].name;
-            const globalSelect = document.getElementById('global-target-lang');
-            const panelSelect = document.getElementById('panel-target-lang');
-            if (globalSelect) globalSelect.value = lang;
-            if (panelSelect) panelSelect.value = lang;
-            document.getElementById('other-lang-label').textContent = name;
-            document.getElementById('other-lang-input-label').textContent = name;
-            document.getElementById('me-lang-label').textContent = name;
-            document.getElementById('me-lang-out-label').textContent = name;
+      function speakDir(dir) {
+        if (!("speechSynthesis" in window)) return;
+        const text = (dir === "foreign" ? foreignOut.textContent : idOut.textContent).trim();
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = dir === "foreign" ? "id-ID" : foreignLang.value;
+        utter.rate = parseFloat(ttsRate.value) || 1;
+        window.speechSynthesis.speak(utter);
+      }
+
+      document.querySelectorAll("[data-action]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          const action = btn.dataset.action;
+          const dir = btn.dataset.dir;
+          if (action === "speak") startRecording(dir);
+          if (action === "stop") stopRecording();
+          if (action === "listen") speakDir(dir);
+        });
+      });
+
+      // Floating Bubble: tap buka/tutup, geser untuk pindah posisi, auto-dim 3 detik
+      const bubble = document.getElementById("elsBubble");
+      const bubbleBtn = document.getElementById("bubbleToggle");
+      const bubbleMenu = document.getElementById("bubbleMenu");
+
+      let dimTimer = null;
+      function resetDimTimer() {
+        bubble.classList.remove("is-dimmed");
+        clearTimeout(dimTimer);
+        dimTimer = setTimeout(() => {
+          if (!bubble.classList.contains("is-open")) {
+            bubble.classList.add("is-dimmed");
+          }
+        }, 3000);
+      }
+
+      function setMenuOpen(open) {
+        bubble.classList.toggle("is-open", open);
+        bubbleMenu.classList.toggle("open", open);
+        bubbleMenu.toggleAttribute("hidden", !open);
+        bubbleBtn.setAttribute("aria-expanded", String(open));
+        resetDimTimer();
+      }
+
+      let pointerId = null;
+      let startX = 0;
+      let startY = 0;
+      let originX = 0;
+      let originY = 0;
+      let moved = false;
+
+      bubbleBtn.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = bubble.getBoundingClientRect();
+        originX = rect.left;
+        originY = rect.top;
+        moved = false;
+        bubbleBtn.setPointerCapture?.(pointerId);
+        resetDimTimer();
+      });
+
+      bubbleBtn.addEventListener("pointermove", (e) => {
+        if (pointerId !== e.pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 8) {
+          moved = true;
+          bubble.style.left = `${Math.max(8, originX)}px`;
+          bubble.style.top = `${Math.max(8, originY)}px`;
+          bubble.style.right = "auto";
+          bubble.style.bottom = "auto";
         }
-
-        // ==================== WEB SPEECH API (BICARA -> BERHENTI) ====================
-        function startRecording(panel) {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRecognition) {
-                showToast('Browser Anda belum mendukung rekaman suara otomatis. Silakan gunakan input teks manual.', 'warning');
-                return;
-            }
-            if (activeRecognition) {
-                try { activeRecognition.stop(); } catch (e) {}
-            }
-
-            const recognition = new SpeechRecognition();
-            recognition.lang = panel === 'other' ? LANG_META[targetLang].speechCode : 'id-ID';
-            recognition.continuous = true;
-            recognition.interimResults = true;
-
-            const inputEl = document.getElementById(`input-${panel}`);
-            const statusEl = document.getElementById(`status-${panel}`);
-            const waveEl = document.getElementById(`wave-${panel}`);
-            const btnRec = document.getElementById(`btn-record-${panel}`);
-            const btnStop = document.getElementById(`btn-stop-${panel}`);
-
-            let finalTranscript = '';
-
-            recognition.onstart = () => {
-                activeRecognition = recognition;
-                currentRecordingPanel = panel;
-                statusEl.textContent = 'Merekam...';
-                statusEl.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-500 animate-pulse';
-                waveEl.classList.remove('hidden');
-                waveEl.classList.add('flex');
-                btnRec.disabled = true;
-                btnRec.classList.add('opacity-50');
-                btnStop.disabled = false;
-            };
-
-            recognition.onresult = (event) => {
-                let interim = '';
-                for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const transcript = event.results[i][0].transcript;
-                    if (event.results[i].isFinal) {
-                        finalTranscript += transcript + ' ';
-                    } else {
-                        interim += transcript;
-                    }
-                }
-                inputEl.value = (finalTranscript + interim).trim();
-            };
-
-            recognition.onerror = (event) => {
-                showToast('Kendala mikrofon: ' + (event.error === 'not-allowed' ? 'Izin mikrofon ditolak.' : event.error), 'error');
-                resetRecordingUI(panel);
-            };
-
-            recognition.onend = () => {
-                resetRecordingUI(panel);
-                if (inputEl.value.trim().length > 0) {
-                    translatePanel(panel);
-                }
-            };
-
-            try {
-                recognition.start();
-            } catch (err) {
-                showToast('Gagal memulai mikrofon. Coba lagi.', 'error');
-                resetRecordingUI(panel);
-            }
+        if (moved) {
+          const maxX = window.innerWidth - bubble.offsetWidth - 8;
+          const maxY = window.innerHeight - bubble.offsetHeight - 8;
+          bubble.style.left = `${Math.min(Math.max(8, originX + dx), Math.max(8, maxX))}px`;
+          bubble.style.top = `${Math.min(Math.max(8, originY + dy), Math.max(8, maxY))}px`;
         }
+      });
 
-        function stopRecording(panel) {
-            if (activeRecognition) {
-                try { activeRecognition.stop(); } catch (e) {}
-            }
-            resetRecordingUI(panel);
+      const endPointer = (e) => {
+        if (pointerId !== e.pointerId) return;
+        try { bubbleBtn.releasePointerCapture?.(pointerId); } catch (_) {}
+        pointerId = null;
+        if (!moved) {
+          setMenuOpen(!bubble.classList.contains("is-open"));
         }
+      };
 
-        function resetRecordingUI(panel) {
-            const statusEl = document.getElementById(`status-${panel}`);
-            const waveEl = document.getElementById(`wave-${panel}`);
-            const btnRec = document.getElementById(`btn-record-${panel}`);
-            const btnStop = document.getElementById(`btn-stop-${panel}`);
+      bubbleBtn.addEventListener("pointerup", endPointer);
+      bubbleBtn.addEventListener("pointercancel", () => {
+        pointerId = null;
+        moved = false;
+      });
 
-            statusEl.textContent = 'Siap';
-            statusEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200 dark:bg-navy-700 text-slate-600 dark:text-slate-300';
-            waveEl.classList.add('hidden');
-            waveEl.classList.remove('flex');
-            btnRec.disabled = false;
-            btnRec.classList.remove('opacity-50');
-            btnStop.disabled = true;
-            activeRecognition = null;
-            currentRecordingPanel = null;
+      bubbleMenu.querySelectorAll("[data-panel]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.panel;
+          document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === targetId));
+          bubbleMenu.querySelectorAll("[data-panel]").forEach((b) => b.classList.toggle("active-tab", b === btn));
+          setMenuOpen(false);
+        });
+      });
+
+      document.getElementById("btnResetBubblePos").addEventListener("click", () => {
+        bubble.style.left = "";
+        bubble.style.top = "";
+        bubble.style.right = "18px";
+        bubble.style.bottom = "18px";
+        setMenuOpen(false);
+      });
+
+      document.getElementById("btnClosePanel1").addEventListener("click", () => {
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-chat"));
+      });
+      document.getElementById("btnClosePanel2").addEventListener("click", () => {
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-chat"));
+      });
+
+      document.addEventListener("pointerdown", (e) => {
+        if (!bubble.contains(e.target) && bubble.classList.contains("is-open")) {
+          setMenuOpen(false);
         }
+      });
 
-        // ==================== MESIN TERJEMAHAN HIBRIDA (ONLINE + OFFLINE) ====================
-        async function translatePanel(panel) {
-            const inputEl = document.getElementById(`input-${panel}`);
-            const outputEl = document.getElementById(`output-${panel}`);
-            const modeEl = document.getElementById(`source-mode-${panel}`);
-            const text = inputEl.value.trim();
-
-            if (!text) {
-                showToast('Silakan bicara atau ketik teks terlebih dahulu.', 'warning');
-                return;
-            }
-
-            const fromLang = panel === 'other' ? targetLang : 'id';
-            const toLang = panel === 'other' ? 'id' : targetLang;
-
-            outputEl.textContent = 'Menerjemahkan...';
-            let translated = '';
-            let modeLabel = '';
-
-            if (isCurrentlyOnline()) {
-                try {
-                    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${fromLang}|${toLang}`;
-                    const res = await fetch(url);
-                    const data = await res.json();
-                    if (data && data.responseData && data.responseData.translatedText) {
-                        translated = data.responseData.translatedText;
-                        modeLabel = 'Online API';
-                    }
-                } catch (e) {
-                    // Fallback ke kamus lokal
-                }
-            }
-
-            if (!translated) {
-                const offlineResult = lookupOfflineDictionary(text, fromLang, toLang);
-                if (offlineResult) {
-                    translated = offlineResult;
-                    modeLabel = 'Kamus Offline';
-                } else {
-                    translated = downloadedPacks[targetLang]
-                        ? `[Kamus Offline ${LANG_META[targetLang].name}] Frasa belum ada di kamus lokal.`
-                        : `Paket offline ${LANG_META[targetLang].name} belum diunduh. Silakan unduh di menu Offline.`;
-                    modeLabel = 'Offline';
-                }
-            }
-
-            outputEl.textContent = translated;
-            modeEl.textContent = modeLabel;
-
-            // Simpan ke Riwayat
-            addToHistory({
-                id: Date.now(),
-                direction: panel === 'other' ? `${LANG_META[targetLang].name} → Indonesia` : `Indonesia → ${LANG_META[targetLang].name}`,
-                fromLang,
-                toLang,
-                original: text,
-                translated,
-                mode: modeLabel,
-                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-            });
-        }
-
-        function lookupOfflineDictionary(text, fromLang, toLang) {
-            const clean = text.toLowerCase().replace(/[.,!?]/g, '').trim();
-            const packLang = fromLang === 'id' ? toLang : fromLang;
-            const dict = downloadedPacks[packLang] || BUILTIN_DICTIONARIES[packLang];
-            if (!dict) return null;
-
-            if (fromLang !== 'id') {
-                // Asing -> Indonesia
-                if (dict[clean]) return dict[clean];
-                for (const [k, v] of Object.entries(dict)) {
-                    if (clean.includes(k)) return v;
-                }
-            } else {
-                // Indonesia -> Asing
-                for (const [foreign, indo] of Object.entries(dict)) {
-                    if (indo.toLowerCase().includes(clean) || clean.includes(indo.toLowerCase())) {
-                        return foreign;
-                    }
-                }
-            }
-            return null;
-        }
-
-        // ==================== SPEECH SYNTHESIS (DENGARKAN / UCAPKAN) ====================
-        function speakText(text, langCode) {
-            if (!('speechSynthesis' in window)) {
-                showToast('Browser Anda tidak mendukung fitur pembaca suara.', 'error');
-                return;
-            }
-            if (!text || text.includes('akan muncul di sini')) {
-                showToast('Belum ada hasil terjemahan untuk diucapkan.', 'warning');
-                return;
-            }
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = langCode;
-            utter.rate = speechRate;
-            window.speechSynthesis.speak(utter);
-        }
-
-        function speakResult(panel) {
-            const text = document.getElementById(`output-${panel}`).textContent.trim();
-            const langCode = panel === 'other' ? 'id-ID' : LANG_META[targetLang].speechCode;
-            speakText(text, langCode);
-        }
-
-        function updateSpeechRate(val) {
-            speechRate = parseFloat(val);
-            document.getElementById('speech-rate-val').textContent = speechRate.toFixed(1) + 'x';
-            localStorage.setItem('sj_speech_rate', speechRate);
-        }
-
-        // ==================== MANAJER BAHASA OFFLINE ====================
-        function renderLanguagePacks() {
-            const container = document.getElementById('language-packs-list');
-            container.innerHTML = '';
-            let totalKB = 0;
-
-            Object.entries(LANG_META).forEach(([code, meta]) => {
-                const isSaved = Boolean(downloadedPacks[code]);
-                if (isSaved) totalKB += meta.sizeKB;
-                const count = Object.keys(BUILTIN_DICTIONARIES[code] || {}).length;
-
-                const card = document.createElement('div');
-                card.className = 'rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-900/60 p-4 flex flex-col gap-3';
-                card.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-2xl">${meta.flag}</span>
-                            <div>
-                                <p class="font-bold text-sm sm:text-base">${meta.name}</p>
-                                <p class="text-[11px] text-slate-500">${count} frasa inti • ~${meta.sizeKB} KB</p>
-                            </div>
-                        </div>
-                        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isSaved ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-slate-200 dark:bg-navy-700 text-slate-500'}">
-                            ${isSaved ? 'Tersimpan Offline' : 'Belum Diunduh'}
-                        </span>
-                    </div>
-                    <div id="progress-wrap-${code}" class="hidden w-full bg-slate-200 dark:bg-navy-700 rounded-full h-2 overflow-hidden">
-                        <div id="progress-bar-${code}" class="bg-blue-600 h-2 rounded-full transition-all duration-150" style="width: 0%"></div>
-                    </div>
-                    <div class="flex gap-2">
-                        ${isSaved
-                            ? `<button onclick="deletePack('${code}')" class="flex-1 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-bold transition"><i class="fa-solid fa-trash mr-1"></i> Hapus Paket</button>`
-                            : `<button onclick="downloadPack('${code}')" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"><i class="fa-solid fa-download mr-1"></i> Unduh Offline</button>`
-                        }
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-
-            document.getElementById('total-storage-used').textContent = `${totalKB} KB`;
-        }
-
-        function downloadPack(code) {
-            const wrap = document.getElementById(`progress-wrap-${code}`);
-            const bar = document.getElementById(`progress-bar-${code}`);
-            wrap.classList.remove('hidden');
-
-            let progress = 0;
-            const interval = setInterval(() => {
-                progress += 25;
-                bar.style.width = `${progress}%`;
-                if (progress >= 100) {
-                    clearInterval(interval);
-                    downloadedPacks[code] = BUILTIN_DICTIONARIES[code] || {};
-                    localStorage.setItem('sj_packs', JSON.stringify(downloadedPacks));
-                    showToast(`Paket bahasa ${LANG_META[code].name} berhasil disimpan offline!`, 'success');
-                    renderLanguagePacks();
-                }
-            }, 160);
-        }
-
-        function deletePack(code) {
-            delete downloadedPacks[code];
-            localStorage.setItem('sj_packs', JSON.stringify(downloadedPacks));
-            showToast(`Paket bahasa ${LANG_META[code].name} dihapus dari memori.`, 'info');
-            renderLanguagePacks();
-        }
-
-        // ==================== RIWAYAT PERCAKAPAN ====================
-        function addToHistory(item) {
-            chatHistory.unshift(item);
-            if (chatHistory.length > 50) chatHistory.pop();
-            localStorage.setItem('sj_history', JSON.stringify(chatHistory));
-            renderHistory();
-        }
-
-        function renderHistory() {
-            const list = document.getElementById('history-list');
-            if (chatHistory.length === 0) {
-                list.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm"><i class="fa-regular fa-comment-dots text-3xl mb-2 block"></i>Belum ada riwayat percakapan.</div>`;
-                return;
-            }
-            list.innerHTML = chatHistory.map(item => `
-                <div class="rounded-xl border border-slate-200 dark:border-navy-700 bg-slate-50 dark:bg-navy-900/60 p-3.5 flex flex-col gap-2">
-                    <div class="flex items-center justify-between text-[11px] text-slate-500">
-                        <span class="font-bold text-blue-600 dark:text-blue-400">${item.direction}</span>
-                        <span>${item.time} • ${item.mode}</span>
-                    </div>
-                    <p class="text-sm text-slate-600 dark:text-slate-300">${escapeHtml(item.original)}</p>
-                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 dark:border-navy-700">
-                        <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(item.translated)}</p>
-                        <button onclick="speakText('${escapeJs(item.translated)}', '${item.toLang === 'id' ? 'id-ID' : (LANG_META[item.toLang]?.speechCode || 'en-US')}')" class="shrink-0 w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow transition" title="Putar Ulang">
-                            <i class="fa-solid fa-play text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function clearHistory() {
-            chatHistory = [];
-            localStorage.removeItem('sj_history');
-            renderHistory();
-            showToast('Riwayat percakapan berhasil dibersihkan.', 'info');
-        }
-
-        function escapeHtml(str) {
-            return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-        }
-        function escapeJs(str) {
-            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        }
-
-        // ==================== TEMA & EXPORT/IMPORT JSON ====================
-        function applyTheme(theme) {
-            const html = document.documentElement;
-            const btn = document.getElementById('theme-toggle-btn');
-            if (theme === 'dark') {
-                html.classList.add('dark');
-                btn.innerHTML = '<i class="fa-solid fa-moon mr-1"></i> Gelap';
-            } else {
-                html.classList.remove('dark');
-                btn.innerHTML = '<i class="fa-solid fa-sun mr-1"></i> Terang';
-            }
-            localStorage.setItem('sj_theme', theme);
-        }
-
-        function toggleTheme() {
-            const isDark = document.documentElement.classList.contains('dark');
-            applyTheme(isDark ? 'light' : 'dark');
-        }
-
-        function exportDataJSON() {
-            const data = {
-                app: 'SuaraJembatan',
-                exportedAt: new Date().toISOString(),
-                downloadedPacks,
-                chatHistory
-            };
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `SuaraJembatan-Cadangan-${new Date().toISOString().slice(0,10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('File cadangan JSON berhasil diunduh.', 'success');
-        }
-
-        function importDataJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.downloadedPacks) {
-                        downloadedPacks = { ...downloadedPacks, ...data.downloadedPacks };
-                        localStorage.setItem('sj_packs', JSON.stringify(downloadedPacks));
-                    }
-                    if (Array.isArray(data.chatHistory)) {
-                        chatHistory = data.chatHistory;
-                        localStorage.setItem('sj_history', JSON.stringify(chatHistory));
-                    }
-                    renderLanguagePacks();
-                    renderHistory();
-                    showToast('Data cadangan berhasil dipulihkan!', 'success');
-                } catch (err) {
-                    showToast('File JSON tidak valid.', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        // ==================== FLOATING BUBBLE (DRAGGABLE + AUTO-DIM) ====================
-        function initFloatingBubble() {
-            const wrapper = document.getElementById('bubble-wrapper');
-            const bubble = document.getElementById('floating-bubble');
-            const menu = document.getElementById('bubble-menu');
-            const icon = document.getElementById('bubble-icon');
-
-            let isDragging = false;
-            let hasMoved = false;
-            let startX, startY, initialRight, initialBottom;
-
-            function resetDimTimer() {
-                bubble.classList.remove('bubble-dimmed');
-                bubble.classList.add('bubble-active');
-                clearTimeout(bubbleDimTimer);
-                if (!bubbleMenuOpen) {
-                    bubbleDimTimer = setTimeout(() => {
-                        bubble.classList.remove('bubble-active');
-                        bubble.classList.add('bubble-dimmed');
-                    }, 3000);
-                }
-            }
-
-            const onStart = (clientX, clientY) => {
-                isDragging = true;
-                hasMoved = false;
-                startX = clientX;
-                startY = clientY;
-                const rect = wrapper.getBoundingClientRect();
-                initialRight = window.innerWidth - rect.right;
-                initialBottom = window.innerHeight - rect.bottom;
-                resetDimTimer();
-            };
-
-            const onMove = (clientX, clientY) => {
-                if (!isDragging) return;
-                const dx = startX - clientX;
-                const dy = startY - clientY;
-                if (Math.abs(dx) > 6 || Math.abs(dy) > 6) hasMoved = true;
-
-                const newRight = Math.max(12, Math.min(window.innerWidth - 76, initialRight + dx));
-                const newBottom = Math.max(12, Math.min(window.innerHeight - 76, initialBottom + dy));
-                wrapper.style.right = `${newRight}px`;
-                wrapper.style.bottom = `${newBottom}px`;
-            };
-
-            const onEnd = () => {
-                if (!isDragging) return;
-                isDragging = false;
-                if (!hasMoved) {
-                    bubbleMenuOpen = !bubbleMenuOpen;
-                    menu.classList.toggle('bubble-menu-hidden', !bubbleMenuOpen);
-                    menu.classList.toggle('bubble-menu-visible', bubbleMenuOpen);
-                    icon.className = bubbleMenuOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
-                }
-                resetDimTimer();
-            };
-
-            bubble.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
-            window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-            window.addEventListener('mouseup', onEnd);
-
-            bubble.addEventListener('touchstart', e => {
-                const t = e.touches[0];
-                onStart(t.clientX, t.clientY);
-            }, { passive: true });
-            window.addEventListener('touchmove', e => {
-                const t = e.touches[0];
-                onMove(t.clientX, t.clientY);
-            }, { passive: true });
-            window.addEventListener('touchend', onEnd);
-
-            bubble.addEventListener('mouseenter', resetDimTimer);
-            resetDimTimer();
-        }
-
-        function bubbleNavigate(tabName) {
-            switchTab(tabName);
-            bubbleMenuOpen = false;
-            document.getElementById('bubble-menu').classList.add('bubble-menu-hidden');
-            document.getElementById('bubble-menu').classList.remove('bubble-menu-visible');
-            document.getElementById('bubble-icon').className = 'fa-solid fa-bars';
-        }
-    </script>
+      updateNetworkUI();
+      renderPacks();
+      renderHistory();
+      setRecordingState(false, null);
+      resetDimTimer();
+    })();
+  </script>
 </body>
 </html>
