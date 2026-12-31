@@ -334,13 +334,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         @JavascriptInterface
         fun speak(text: String, langCode: String, rate: Float) {
+            speak(text, langCode, rate, 1.0f)
+        }
+
+        @JavascriptInterface
+        fun speak(text: String, langCode: String, rate: Float, pitch: Float) {
             runOnUiThread {
                 val engine = tts ?: return@runOnUiThread
                 if (!ttsReady) return@runOnUiThread
                 val locale = mapLocale(langCode)
                 engine.language = locale
                 engine.setSpeechRate(rate.coerceIn(0.5f, 2.0f))
-                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "free_tts_${System.currentTimeMillis()}")
+                engine.setPitch(pitch.coerceIn(0.5f, 2.0f))
+                engine.speak(
+                    text,
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    "jb_tts_${System.currentTimeMillis()}"
+                )
             }
         }
     }
