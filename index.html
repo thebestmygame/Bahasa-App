@@ -156,13 +156,7 @@
     .wave span:nth-child(3) { animation-delay: 0.3s; background: var(--accent-green); }
     @keyframes pulse { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 
-    /* Google Chat-style Threads */
-    .save-bar {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
+    .save-bar { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .save-bar input { flex: 1 1 190px; }
 
     .thread-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -240,7 +234,6 @@
     }
     .tense-ex { margin-top: 6px; font-size: 13px; font-style: italic; font-weight: 600; }
 
-    /* Floating Bubble */
     .bubble-wrap {
       position: fixed;
       right: 18px;
@@ -307,7 +300,6 @@
 </head>
 <body>
   <main class="app">
-    <!-- Panel 1: Percakapan + Simpan Judul Chat -->
     <section id="panel-chat" class="panel active">
       <div class="comic-panel">
         <div class="panel-head">
@@ -354,7 +346,6 @@
       </div>
     </section>
 
-    <!-- Panel 2: Ruang Chat Tersimpan (Gaya Google Chat) -->
     <section id="panel-threads" class="panel">
       <div class="comic-panel">
         <div class="panel-head">
@@ -372,7 +363,6 @@
       </div>
     </section>
 
-    <!-- Panel 3: Kamus EN -> ID -->
     <section id="panel-dict" class="panel">
       <div class="comic-panel">
         <div class="panel-head">
@@ -384,7 +374,6 @@
       </div>
     </section>
 
-    <!-- Panel 4: 16 Tenses -->
     <section id="panel-tenses" class="panel">
       <div class="comic-panel">
         <div class="panel-head">
@@ -396,12 +385,21 @@
       </div>
     </section>
 
-    <!-- Panel 5: Pengaturan -->
     <section id="panel-settings" class="panel">
       <div class="comic-panel">
         <div class="panel-head">
           <span class="caption-tag">Pengaturan Suara</span>
           <button type="button" class="btn-ghost btn-back" style="padding:6px 10px;">Kembali</button>
+        </div>
+        <div class="pack-row">
+          <span>Pilihan Keluaran Suara</span>
+          <select id="voiceProfile">
+            <option value="auto" selected>Otomatis (Sistem)</option>
+            <option value="female">Wanita (Jelas & Tinggi)</option>
+            <option value="male">Pria (Lebih Rendah)</option>
+            <option value="calm">Santai (Pelan & Rendah)</option>
+            <option value="energetic">Tegas (Cepat & Tinggi)</option>
+          </select>
         </div>
         <div class="pack-row">
           <span>Kecepatan Bicara (TTS)</span>
@@ -436,6 +434,7 @@
   <script>
     (() => {
       const STORAGE_THREADS = "jb_chat_threads_v1";
+      const STORAGE_VOICE_PREF = "jb_voice_pref_v1";
 
       const DICT_EN_ID = [
         ["accept","menerima"],["adjust","menyetel / menyesuaikan"],["alarm","alarm / peringatan"],
@@ -475,6 +474,7 @@
       const chatTitleInput = document.getElementById("chatTitleInput");
       const voiceStatus = document.getElementById("voiceStatus");
       const netBadge = document.getElementById("netBadge");
+      const voiceProfile = document.getElementById("voiceProfile");
       const ttsRate = document.getElementById("ttsRate");
 
       let activeThreadId = null;
@@ -486,21 +486,45 @@
       let cachedVoices = [];
       let activeAudio = null;
 
+      function loadVoicePref() {
+        try {
+          const pref = JSON.parse(localStorage.getItem(STORAGE_VOICE_PREF));
+          if (pref?.profile) voiceProfile.value = pref.profile;
+          if (pref?.rate) ttsRate.value = String(pref.rate);
+        } catch (_) {}
+      }
+      function saveVoicePref() {
+        localStorage.setItem(STORAGE_VOICE_PREF, JSON.stringify({
+          profile: voiceProfile.value,
+          rate: parseFloat(ttsRate.value) || 1
+        }));
+      }
+      voiceProfile.addEventListener("change", saveVoicePref);
+      ttsRate.addEventListener("change", saveVoicePref);
+
+      function getVoicePreset() {
+        const baseRate = parseFloat(ttsRate.value) || 1;
+        switch (voiceProfile.value) {
+          case "female":
+            return { gender: "female", rate: baseRate, pitch: 1.18 };
+          case "male":
+            return { gender: "male", rate: Math.max(0.75, baseRate * 0.96), pitch: 0.78 };
+          case "calm":
+            return { gender: "male", rate: Math.max(0.7, baseRate * 0.88), pitch: 0.85 };
+          case "energetic":
+            return { gender: "female", rate: Math.min(1.45, baseRate * 1.12), pitch: 1.24 };
+          default:
+            return { gender: "auto", rate: baseRate, pitch: 1.0 };
+        }
+      }
+
       function loadThreads() {
         try { return JSON.parse(localStorage.getItem(STORAGE_THREADS)) || []; } catch (_) { return []; }
       }
-      function saveThreads(threads) {
-        localStorage.setItem(STORAGE_THREADS, JSON.stringify(threads));
-      }
+      function saveThreads(threads) { localStorage.setItem(STORAGE_THREADS, JSON.stringify(threads)); }
 
       function createMessageObj(role, src, dst, lang) {
-        return {
-          role,
-          src,
-          dst,
-          lang,
-          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-        };
+        return { role, src, dst, lang, time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) };
       }
 
       function saveCurrentConversationWithTitle() {
@@ -510,7 +534,6 @@
           chatTitleInput.focus();
           return;
         }
-
         const msgs = [];
         if (idInput.value.trim() && idOut.dataset.empty !== "1") {
           msgs.push(createMessageObj("mine", idInput.value.trim(), idOut.textContent.trim(), foreignLang.value));
@@ -518,30 +541,21 @@
         if (foreignInput.value.trim() && foreignOut.dataset.empty !== "1") {
           msgs.push(createMessageObj("other", foreignInput.value.trim(), foreignOut.textContent.trim(), foreignLang.value));
         }
-
         if (!msgs.length) {
           alert("Belum ada percakapan yang diterjemahkan untuk disimpan.");
           return;
         }
-
         const threads = loadThreads();
         const existingIndex = activeThreadId ? threads.findIndex((t) => t.id === activeThreadId) : -1;
-
         if (existingIndex >= 0) {
           threads[existingIndex].title = title;
           threads[existingIndex].updatedAt = new Date().toLocaleString("id-ID");
           threads[existingIndex].messages.push(...msgs);
         } else {
           const id = "th_" + Date.now();
-          threads.unshift({
-            id,
-            title,
-            updatedAt: new Date().toLocaleString("id-ID"),
-            messages: msgs
-          });
+          threads.unshift({ id, title, updatedAt: new Date().toLocaleString("id-ID"), messages: msgs });
           activeThreadId = id;
         }
-
         saveThreads(threads);
         renderThreads();
         voiceStatus.textContent = `Chat "${title}" tersimpan.`;
@@ -773,30 +787,62 @@
       }
       if ("speechSynthesis" in window) { refreshVoices(); window.speechSynthesis.onvoiceschanged = refreshVoices; }
 
+      function pickVoiceByProfile(langCode, genderPref) {
+        refreshVoices();
+        const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis?.getVoices() || []);
+        if (!voices.length) return null;
+
+        const prefix = langCode.split("-")[0].toLowerCase();
+        const langVoices = voices.filter((v) => v.lang?.toLowerCase() === langCode.toLowerCase());
+        const pool = langVoices.length ? langVoices : voices.filter((v) => v.lang?.toLowerCase().startsWith(prefix));
+        const candidates = pool.length ? pool : voices;
+
+        const femaleHints = /(female|woman|girl|zira|samantha|victoria|aria|jenny|ava|damayanti|nanami|haruka|xiaoxiao|yuna|naomi)/i;
+        const maleHints = /(male|man|guy|david|mark|daniel|arthur|guy|kenji|kento|yunxi|minho|hamed)/i;
+
+        if (genderPref === "female") {
+          return candidates.find((v) => femaleHints.test(v.name)) || candidates[0];
+        }
+        if (genderPref === "male") {
+          return candidates.find((v) => maleHints.test(v.name)) || candidates[0];
+        }
+        return candidates[0];
+      }
+
       function speakText(text, langCode) {
         const clean = (text || "").trim();
         if (!clean) return;
         if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; }
-        const rate = parseFloat(ttsRate.value) || 1;
+
+        const preset = getVoicePreset();
+        const label = voiceProfile.options[voiceProfile.selectedIndex]?.text || "Otomatis";
+
         if (window.AndroidBridge?.speak) {
-          voiceStatus.textContent = `Mengucapkan (${langCode})...`;
-          window.AndroidBridge.speak(clean, langCode, rate);
+          voiceStatus.textContent = `Mengucapkan (${langCode} • ${label})...`;
+          if (window.AndroidBridge.speak.length >= 4) {
+            window.AndroidBridge.speak(clean, langCode, preset.rate, preset.pitch);
+          } else {
+            window.AndroidBridge.speak(clean, langCode, preset.rate);
+          }
           return;
         }
-        const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis?.getVoices() || []);
-        const voice = voices.find((v) => v.lang?.toLowerCase() === langCode.toLowerCase())
-          || voices.find((v) => v.lang?.toLowerCase().startsWith(langCode.split("-")[0].toLowerCase()));
+
+        const voice = pickVoiceByProfile(langCode, preset.gender);
         if ("speechSynthesis" in window && voice) {
           try {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(clean);
-            u.lang = langCode; u.voice = voice; u.rate = rate;
-            u.onstart = () => { voiceStatus.textContent = `Mengucapkan (${langCode})...`; };
+            u.lang = langCode;
+            u.voice = voice;
+            u.rate = preset.rate;
+            u.pitch = preset.pitch;
+            u.onstart = () => { voiceStatus.textContent = `Mengucapkan (${langCode} • ${label})...`; };
             u.onend = () => { voiceStatus.textContent = "Siap (Jejak Bahasa Online)"; };
             window.speechSynthesis.speak(u);
             return;
           } catch (_) {}
         }
+
         if (navigator.onLine) {
           const tl = langCode.split("-")[0];
           const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(clean.slice(0, 180))}`);
@@ -819,7 +865,6 @@
 
       document.getElementById("btnTestVoice").addEventListener("click", () => speakText("Hello, Jejak Bahasa is ready.", foreignLang.value));
 
-      // Floating Bubble
       const bubble = document.getElementById("elsBubble");
       const bubbleBtn = document.getElementById("bubbleToggle");
       const bubbleMenu = document.getElementById("bubbleMenu");
@@ -872,6 +917,7 @@
       document.getElementById("btnResetBubblePos").addEventListener("click", () => { bubble.style.left = ""; bubble.style.top = ""; bubble.style.right = "18px"; bubble.style.bottom = "18px"; setMenuOpen(false); });
       document.addEventListener("pointerdown", (e) => { if (!bubble.contains(e.target) && bubble.classList.contains("is-open")) setMenuOpen(false); });
 
+      loadVoicePref();
       updateNetworkUI();
       renderThreads();
       renderDict();
