@@ -22,10 +22,8 @@
     <path
         android:fillColor="#FACC15"
         android:pathData="M54,36 C66,26 84,28 94,42 C82,44 72,52 62,60 Z" />
-    <!-- Kepala & mahkota -->
-    <circle
-        android:cx="54"
-        android:cy="34"
-        android:r="8"
-        android:fillColor="#FACC15" />
+    <!-- Kepala & mahkota (path lingkaran) -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M54,26 A8,8 0 1,0 54,42 A8,8 0 1,0 54,26 Z" />
 </vector>
