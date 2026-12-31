@@ -12,9 +12,9 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_launcher_free"
-        android:roundIcon="@drawable/ic_launcher_free"
-        android:label="Free"
+        android:icon="@drawable/ic_garuda_logo"
+        android:roundIcon="@drawable/ic_garuda_logo"
+        android:label="Jejak Bahasa"
         android:supportsRtl="true"
         android:theme="@style/Theme.SuaraJembatan"
         android:usesCleartextTraffic="false">
@@ -23,7 +23,7 @@
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
-            android:label="Free"
+            android:label="Jejak Bahasa"
             android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
